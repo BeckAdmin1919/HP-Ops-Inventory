@@ -1,0 +1,1173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="theme-color" content="#005EFF" />
+<title>Plant Nerd — Supplies</title>
+<link rel="icon" type="image/svg+xml" href="logo.svg" />
+<link rel="manifest" href="manifest.json" />
+<link rel="apple-touch-icon" href="icon-192.png" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-title" content="PN Supplies" />
+<style>
+/* VOICE: George's Plant Nerd Maintenance app — same palette, serif headings, 3px blue rule.
+   IDEA: a purchasing clipboard: count, see what's low, order, track it to the door.
+   PICTURE: the item cards themselves (counts + status badges) are the working surface.
+   COLOUR/TYPE: Plant Nerd blue #015DF7 / deep #0140AD / sky / cyan on navy (dark) or white (light);
+   status colours stay unbranded (urgent/high/med) exactly as in George's app. Georgia headings, system sans body.
+   LAYOUT: phone first: sticky top bar, one column of cards, bottom tab bar; ≥900px the tabs move to the top. */
+:root, [data-theme="dark"] {
+  --bg:#0a1220; --panel:#101a2b; --panel-2:#16243a; --border:#22334d;
+  --text:#e6eefb; --muted:#8fa3c0; --accent:#4d94ff; --accent-2:#015DF7;
+  --brand:#015DF7; --brand-d:#0140AD; --sky:#50B0EA; --cyan:#62EAFF;
+  --urgent:#ff5c5c; --high:#ffa64d; --med:#ffd84d; --low:#50B0EA;
+  --open:#ffa64d; --in_progress:#62EAFF; --done:#4d94ff;
+  --shadow:0 8px 24px rgba(0,0,0,.45); --btn-text:#0a1220;
+  --serif:Georgia,'Iowan Old Style','Times New Roman',serif;
+  color-scheme:dark;
+}
+[data-theme="light"] {
+  --bg:#f2f5fa; --panel:#ffffff; --panel-2:#e9eff8; --border:#dde5f0;
+  --text:#101a2b; --muted:#5d6d84; --accent:#015DF7; --accent-2:#0140AD;
+  --urgent:#c0392b; --high:#e8710a; --med:#c08a2e; --low:#0b6fa4;
+  --open:#e8710a; --in_progress:#0b6fa4; --done:#015DF7;
+  --shadow:0 4px 16px rgba(16,26,43,.10); --btn-text:#ffffff;
+  color-scheme:light;
+}
+*{box-sizing:border-box;min-width:0} html,body{margin:0}
+body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;font-size:15px;line-height:1.45;overflow-x:clip;padding-bottom:calc(104px + env(safe-area-inset-bottom))}
+h1,h2,h3,.serif{font-family:var(--serif)}
+header.topbar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 14px;padding-top:max(8px,env(safe-area-inset-top));background:var(--panel);border-bottom:3px solid var(--brand);position:sticky;top:0;z-index:20;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:8px}
+.brand img{width:28px;height:28px;display:block}
+[data-theme="dark"] .brand img{filter:brightness(0) invert(1)}
+.brand .bname{font-family:var(--serif);font-size:18px;font-weight:700}
+.brand small{color:var(--muted);font-family:var(--serif);font-style:italic;font-size:14px}
+.top-actions{display:flex;gap:6px;align-items:center}
+.pill-select,.theme-toggle,.user-chip{background:var(--panel-2);border:1px solid var(--border);color:var(--text);padding:6px 10px;border-radius:20px;font-size:13px;font-family:inherit}
+.theme-toggle{cursor:pointer;color:var(--muted);display:flex;align-items:center;min-height:34px}
+.theme-toggle:hover{background:var(--panel-2);color:var(--text)}
+.user-chip{color:var(--muted);max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer}
+.user-chip strong{color:var(--text)}
+.demo-flag{background:var(--med);color:#1a1006;font-size:11px;font-weight:700;padding:2px 8px;border-radius:10px}
+button{background:var(--accent-2);color:#fff;border:none;padding:10px 14px;border-radius:6px;font-weight:600;cursor:pointer;font-size:14px;font-family:inherit;min-height:40px}
+button:hover{background:var(--accent)} button:disabled{opacity:.5;cursor:not-allowed}
+button.secondary{background:var(--panel-2);color:var(--text);border:1px solid var(--border)}
+button.ghost{background:transparent;color:var(--muted);border:1px solid transparent}
+button.danger{background:#7a2a2a;color:#ffdcdc}
+button.sm{padding:6px 10px;font-size:13px;min-height:34px}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+a{color:var(--accent)}
+main{max-width:980px;margin:0 auto;padding:12px}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;display:grid;grid-template-columns:repeat(5,1fr);background:var(--panel);border-top:1px solid var(--border);padding-bottom:env(safe-area-inset-bottom)}
+nav.tabs button{background:none;color:var(--muted);border-radius:0;min-height:58px;padding:6px 2px;font-size:12px;font-weight:600;display:flex;flex-direction:column;align-items:center;gap:2px;border-top:2px solid transparent;position:relative}
+nav.tabs button svg{width:22px;height:22px}
+nav.tabs button.active{color:var(--accent);border-top-color:var(--accent)}
+nav.tabs .dot{position:absolute;top:6px;left:calc(50% + 8px);background:var(--urgent);color:#fff;font-size:10px;border-radius:9px;padding:0 5px;line-height:16px}
+.view-head{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;margin:6px 0 10px;flex-wrap:wrap}
+.view-head h1{margin:0;font-size:22px;line-height:1.1}
+.view-head p{margin:2px 0 0;color:var(--muted);font-size:13px}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:0 0 6px;scrollbar-width:none}
+.chips.wrap{flex-wrap:wrap;overflow:visible}
+.chips.wrap .chip{flex:1 1 auto;text-align:center}
+.chip{flex:none;background:var(--panel-2);border:1px solid var(--border);color:var(--muted);border-radius:20px;padding:5px 11px;font-size:13px;font-weight:600;min-height:34px}
+.chip.active{background:var(--accent-2);border-color:var(--accent-2);color:#fff}
+.chip .n{opacity:.75;font-weight:500;margin-left:4px}
+.search{width:100%;background:var(--panel);border:1px solid var(--border);color:var(--text);padding:8px 12px;border-radius:8px;font:inherit;font-size:16px;margin-bottom:6px}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:8px;padding:12px;margin-bottom:8px}
+.item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;align-items:center}
+.item .name{font-weight:600;line-height:1.25}
+.item .sub{color:var(--muted);font-size:12px;line-height:1.35;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.seg{display:flex;background:var(--panel-2);border:1px solid var(--border);border-radius:8px;padding:3px;margin:0 0 10px}
+.seg button{flex:1;background:none;color:var(--muted);min-height:38px;border-radius:6px}
+.seg button.on{background:var(--accent-2);color:#fff}
+.stops{display:flex;gap:6px;overflow-x:auto;padding:0 0 8px;scroll-snap-type:x proximity}
+.stopchip{flex:none;display:flex;align-items:center;gap:6px;background:var(--panel-2);border:1px solid var(--border);color:var(--muted);border-radius:20px;padding:5px 12px 5px 5px;font-size:13px;min-height:36px;scroll-snap-align:start}
+.stopchip .num{width:24px;height:24px;border-radius:50%;background:var(--panel);display:grid;place-items:center;font-size:12px;color:var(--text)}
+.stopchip .n{opacity:.75;font-weight:500}
+.stopchip.active{background:var(--accent-2);border-color:var(--accent-2);color:#fff}
+.stopchip.done .num{background:var(--done);color:#fff}
+.stophead{margin:4px 0 10px}.stophead h2{margin:2px 0 0;font-size:21px;line-height:1.15}
+.walknav{display:flex;justify-content:space-between;gap:8px;margin:14px 0 6px}.walknav button{flex:1 1 auto;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.qty .total{font-size:20px;font-weight:700}
+.stale{color:var(--high);font-weight:500}
+.locrows{grid-column:1 / -1;display:flex;flex-direction:column;gap:6px;background:var(--panel-2);border-radius:6px;padding:8px}
+.locrow{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:13px;color:var(--muted)}
+.locrow input{width:80px;text-align:right;background:var(--panel);border:1px solid var(--border);color:var(--text);padding:7px 9px;border-radius:6px;font:inherit;font-size:17px;font-weight:600}
+.walkedit{margin:8px 0 12px}.walkedit .wtitle{font-weight:600;margin-bottom:4px}
+.wrow{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:2px 0;border-bottom:1px solid var(--border);font-size:14px}
+.wrow button{min-height:34px;padding:4px 12px;font-size:16px}
+.icard{padding:12px 14px}
+.ihead{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.ihead .name{font-weight:600;font-size:16px;line-height:1.25}
+.pills{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end;flex:none}
+.pill{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;padding:3px 8px;border-radius:6px;background:var(--panel-2);color:var(--muted);white-space:nowrap}
+.pill.crit-critical,.pill.crit-highest{background:rgba(255,92,92,.16);color:var(--urgent)}
+.pill.crit-high{background:rgba(255,166,77,.16);color:var(--high)}
+.pill.b-order{background:var(--urgent);color:#fff}
+.sku{font-size:12px;color:var(--muted);margin-top:1px}
+.stepline{display:flex;align-items:center;gap:10px;margin:10px 0 4px}
+.stepper{flex:none;display:inline-flex;align-items:stretch;border:1px solid var(--border);border-radius:8px;overflow:hidden;background:var(--panel-2)}
+.stepper .step{background:transparent;color:var(--text);min-width:46px;min-height:44px;font-size:20px;font-weight:500;padding:0;border-radius:0}
+.stepper .step:hover{background:var(--border)}
+.stepper input{width:76px;text-align:center;background:var(--panel);border:0;border-left:1px solid var(--border);border-right:1px solid var(--border);color:var(--text);font:inherit;font-size:18px;font-weight:600;padding:8px 4px}
+.stepper input:focus{outline:2px solid var(--accent-2);outline-offset:-2px}
+.prompt{font-size:13px;color:var(--text);margin-top:2px}
+.cnote{font-size:13px;margin-top:4px;padding:6px 8px;border-left:3px solid var(--cyan);background:rgba(98,234,255,.08);border-radius:4px}
+.ruletext{font-size:13px;color:var(--muted);margin-top:6px;line-height:1.4}
+.totline{font-size:13px;color:var(--muted);margin-top:4px}
+.last{font-size:12px;color:var(--muted)}
+.icard .last{display:block;margin-top:4px}
+.ifoot{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:4px}
+.ifoot .last{margin-top:0}
+.icard .locrows{margin:10px 0 4px}
+.icard .locrow .stepper input{width:64px;font-size:16px}
+.icard .locrow .stepper .step{min-width:40px;min-height:40px}
+.locrow.tot{border-top:1px solid var(--border);padding-top:6px;color:var(--text)}
+.savebar{position:fixed;left:0;right:0;bottom:calc(58px + env(safe-area-inset-bottom));z-index:25;background:var(--panel);border-top:1px solid var(--border);padding:7px 14px;font-size:13px;color:var(--muted)}
+.savebar.saving{color:var(--text)} .savebar.error{color:var(--urgent)}
+@media(min-width:900px){.savebar{bottom:0}}
+.seg button{font-size:13px}
+.sku strong{color:var(--text);font-weight:600}
+.also{margin-top:10px;border-top:1px dashed var(--border);padding-top:8px}
+.also-h{font-size:12px;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);font-weight:600}
+.also-line{grid-template-columns:0 minmax(0,1fr) auto}
+.also-unc{font-size:13px;color:var(--muted);margin-top:6px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.item .subbar{grid-column:1 / -1;font-size:12px;color:var(--muted);background:rgba(98,234,255,.08);border-left:3px solid var(--cyan);border-radius:4px;padding:6px 8px;line-height:1.5}
+.item .subbar strong{color:var(--text);font-weight:600}
+.item .swapline{grid-column:1 / -1;font-size:12px;color:var(--muted);display:flex;flex-wrap:wrap;gap:2px 0;align-items:center;background:var(--panel-2);border-radius:6px;padding:6px 8px}
+.item .swapline strong{color:var(--text);font-weight:600}
+.item .swapline button{margin-left:auto}
+table.swaps{width:100%;border-collapse:collapse;font-size:13px;margin:6px 0 12px}
+table.swaps th,table.swaps td{padding:6px 4px;border-bottom:1px solid var(--border);text-align:right}
+table.swaps th:first-child,table.swaps td:first-child{text-align:left}
+table.swaps tfoot td{font-weight:700;border-bottom:0}
+.prow{background:var(--panel-2);border:1px solid var(--border);border-radius:8px;padding:10px;margin-bottom:10px}
+.prow .field{margin-bottom:8px}
+.prow .field input,.prow .field select{background:var(--panel)}
+.item .rule{grid-column:1 / -1;display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:12px;color:var(--muted)}
+.qty{display:flex;flex-direction:column;align-items:flex-end;gap:2px}
+.qty input{width:86px;text-align:right;background:var(--panel-2);border:1px solid var(--border);color:var(--text);padding:9px 10px;border-radius:6px;font:inherit;font-size:18px;font-weight:600}
+.qty input:focus{border-color:var(--accent-2);outline:none}
+.qty .unit{font-size:11px;color:var(--muted);max-width:110px;text-align:right}
+.badge{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;padding:2px 8px;border-radius:10px;background:var(--panel-2);color:var(--muted);white-space:nowrap}
+.b-order{background:var(--urgent);color:#fff}
+.b-low{background:var(--med);color:#1a1006}
+.b-ok{background:rgba(77,148,255,.16);color:var(--done)}
+.b-onorder{background:rgba(98,234,255,.16);color:var(--in_progress)}
+.b-shipped{background:rgba(98,234,255,.16);color:var(--in_progress)}
+.b-received{background:rgba(77,148,255,.16);color:var(--done)}
+.b-open{background:rgba(255,166,77,.18);color:var(--open)}
+.b-crit{border:1px solid var(--border)}
+.pri{display:inline-block;width:9px;height:9px;border-radius:50%;flex:none}
+.pri.routine{background:var(--low)} .pri.soon{background:var(--med)} .pri.asap{background:var(--high)}
+.pri.rush,.pri.emergency{background:var(--urgent);box-shadow:0 0 6px var(--urgent)}
+.group h2{font-size:18px;margin:16px 0 6px;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.group h2 small{font-family:inherit;font-size:13px;color:var(--muted);font-weight:500}
+.line{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--border)}
+.line:first-child{border-top:0}
+.line input[type=checkbox]{width:22px;height:22px;accent-color:var(--accent-2)}
+.line .q{font-weight:700;text-align:right;white-space:nowrap}
+.line .meta{font-size:12px;color:var(--muted)}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.actions button{flex:1 1 140px}
+.order .top{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.order .title{font-weight:600}
+.order .meta{font-size:12px;color:var(--muted);margin-top:4px;display:flex;flex-wrap:wrap;gap:4px 10px}
+.recv{display:flex;align-items:center;gap:8px;font-weight:600;font-size:14px;margin-top:10px;padding-top:10px;border-top:1px solid var(--border)}
+.recv input{width:24px;height:24px;accent-color:var(--accent-2)}
+.req .top{display:flex;gap:8px;align-items:center}
+.req .title{font-weight:600;flex:1}
+.thumbs{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.thumbs img{width:72px;height:72px;object-fit:cover;border-radius:6px;border:1px solid var(--border)}
+.empty{color:var(--muted);text-align:center;padding:30px 10px;font-size:14px}
+.section-title{font-size:12px;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);font-weight:600;margin:18px 0 6px}
+.modal-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center;z-index:50}
+.modal{background:var(--panel);border:1px solid var(--border);border-radius:14px 14px 0 0;width:100%;max-width:640px;max-height:92vh;display:flex;flex-direction:column;box-shadow:var(--shadow)}
+.modal h2{margin:0;padding:16px 18px;border-bottom:1px solid var(--border);font-size:19px}
+.modal .body{padding:16px 18px;overflow-y:auto;flex:1}
+.modal .footer{padding:12px 18px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}
+.field{margin-bottom:14px}
+.field label{display:block;font-size:12px;color:var(--muted);margin-bottom:5px;text-transform:uppercase;letter-spacing:.5px}
+.field input,.field select,.field textarea{width:100%;background:var(--panel-2);border:1px solid var(--border);color:var(--text);padding:10px 11px;border-radius:6px;font:inherit;font-size:16px}
+.field textarea{resize:vertical;min-height:80px}
+.field-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.check{display:flex;align-items:center;gap:8px;font-size:15px}
+.check input{width:22px;height:22px;accent-color:var(--accent-2)}
+pre.mail{white-space:pre-wrap;background:var(--panel-2);border:1px solid var(--border);border-radius:6px;padding:12px;font:13px/1.45 ui-monospace,Menlo,Consolas,monospace;margin:0}
+.toast{position:fixed;left:50%;top:calc(70px + env(safe-area-inset-top));transform:translateX(-50%);max-width:90vw;background:var(--panel-2);color:var(--text);border:1px solid var(--border);padding:10px 16px;border-radius:8px;box-shadow:var(--shadow);z-index:60;font-weight:600;font-size:14px}
+.toast.error{border-color:var(--urgent)} .toast.success{border-color:var(--accent)}
+.login{max-width:380px;margin:12vh auto;text-align:center}
+.login img{height:96px}
+[data-theme="dark"] .login img{filter:brightness(0) invert(1)}
+.muted{color:var(--muted)} .right{text-align:right}
+@media(min-width:900px){
+  body{padding-bottom:20px}
+  nav.tabs{position:sticky;top:57px;bottom:auto;display:flex;justify-content:center;gap:4px;border-top:0;border-bottom:1px solid var(--border);padding:0}
+  nav.tabs button{flex-direction:row;min-height:46px;font-size:14px;padding:10px 16px;border-top:0;border-bottom:2px solid transparent}
+  nav.tabs button.active{border-bottom-color:var(--accent)}
+  nav.tabs button svg{width:18px;height:18px}
+  .modal-backdrop{align-items:center;padding:20px}
+  .modal{border-radius:10px}
+  .toast{top:120px}
+}
+@media(prefers-reduced-motion:no-preference){.card{transition:border-color .15s}}
+</style>
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('pn-theme')||'dark'}catch(e){document.documentElement.dataset.theme='dark'}</script>
+<!-- Same config object George's app uses. Leave SUPABASE_URL empty to run in demo mode. -->
+<script src="config.js" onerror="void 0"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js" onerror="void 0"></script>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><img src="logo.svg" alt="Plant Nerd"><span class="bname">Plant Nerd</span><small>Supplies</small><span id="demoFlag" class="demo-flag" hidden>DEMO</span></div>
+  <div class="top-actions">
+    <select id="facility" class="pill-select" aria-label="Facility"><option>Paw Paw</option><option>Hazel Park</option></select>
+    <button id="themeBtn" class="theme-toggle" aria-label="Switch light or dark"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor"/></svg></button>
+    <span id="userChip" class="user-chip" role="button" tabindex="0"></span>
+  </div>
+</header>
+<nav class="tabs" id="tabs" hidden>
+  <button data-view="count"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg>Count</button>
+  <button data-view="buy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 4h2l2.4 11h10.2L20 7H6.2"/><circle cx="9" cy="19.5" r="1.5"/><circle cx="17" cy="19.5" r="1.5"/></svg>To Buy<span class="dot" id="buyDot" hidden></span></button>
+  <button data-view="orders"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7l9-4 9 4v10l-9 4-9-4z"/><path d="M3 7l9 4 9-4M12 11v10"/></svg>Orders</button>
+  <button data-view="requests"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/><circle cx="12" cy="12" r="10"/></svg>Requests<span class="dot" id="reqDot" hidden></span></button>
+  <button data-view="more"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg>More</button>
+</nav>
+<main id="app"><p class="empty">Loading…</p></main>
+<div id="savebar" class="savebar" hidden role="status"></div>
+<div id="modalRoot"></div>
+
+<script>
+{
+/* ======================================================================
+   Plant Nerd Supplies: inventory, purchasing and requests.
+   Built to merge into George's Plant Nerd app:
+   - same Supabase client + PLANT_NERD_CONFIG, same `profiles` table for people/roles
+   - all tables prefixed sup_ (George already uses inv_ for product inventory)
+   - photos in the `supply-photos` storage bucket
+   - demo mode (no SUPABASE_URL) keeps everything in this browser for testing
+   ====================================================================== */
+const CFG = window.PLANT_NERD_CONFIG || {};
+const LIVE = !!(CFG.SUPABASE_URL && CFG.SUPABASE_ANON_KEY && window.supabase);
+const sb = LIVE ? window.supabase.createClient(CFG.SUPABASE_URL, CFG.SUPABASE_ANON_KEY) : null;
+const ADMIN_EMAILS = (CFG.SUP_ADMIN_EMAILS || []).map(e => e.toLowerCase());
+
+const FACILITIES = ['Paw Paw', 'Hazel Park'];
+const AREA_ORDER = ['Cultivation', 'Post-Harvest', 'Housekeeping & Office', 'Facilities'];
+const G_HOUSE = 'Housekeeping & Office', G_MAINT = 'Maintenance: Filters & Parts';
+const GROUP_ORDER = [G_HOUSE, G_MAINT];
+const CARRIERS = ['UPS', 'FedEx', 'USPS', 'LTL freight', 'Vendor truck', 'Amazon', 'Other'];
+const URGENCY = [
+  { v: 'routine', l: 'Routine' },
+  { v: 'soon', l: 'Soon (this week)' },
+  { v: 'asap', l: 'ASAP (standard shipping)' },
+  { v: 'rush', l: 'Rush (pay for 1-day shipping)' },
+  { v: 'emergency', l: 'Emergency (production down, call Amy)' },
+];
+const NO_BUY = ['Do not reorder', 'Do not stock', 'Get from Plant Nerd'];
+const TRACK = {
+  UPS: n => 'https://www.ups.com/track?tracknum=' + encodeURIComponent(n),
+  FedEx: n => 'https://www.fedex.com/fedextrack/?trknbr=' + encodeURIComponent(n),
+  USPS: n => 'https://tools.usps.com/go/TrackConfirmAction?tLabels=' + encodeURIComponent(n),
+};
+const DEFAULT_SETTINGS = {
+  shipping: {
+    'Paw Paw': 'Please ship to:\nAttn: Amy Beck\nPlant Nerd\n69348 40th Street\nPaw Paw, MI 49079\n\nDelivery notes:\n- No forklift on site. If one is needed to unload, please ship by truck with a liftgate.\n- Our parking lot can accommodate trucks of any size.\n- Receiving hours: 8:00 AM – 4:30 PM\n- Questions: Amy Beck, (312) 933-8798',
+    'Hazel Park': 'Please ship to:\nAttn: Jared Toogood\nHP Operations\n523 West 9 Mile Road\nHazel Park, MI 48030\n\nDelivery notes:\n- No forklift on site. If one is needed to unload, please ship by truck with a liftgate.\n- Receiving hours: 8:00 AM – 4:30 PM\n- Please schedule all large deliveries in advance with Jared Toogood, (509) 449-6347, or Amy Beck, (312) 933-8798.',
+  },
+  vendors: {
+    Morr: { email: '', greeting: 'Eric and Jennifer' },
+    Griffin: { email: '', greeting: 'Matt and David' },
+  },
+  billing_email: '',
+  harvests_per_year: 5.8,
+  signature: 'Amy Beck\nPlant Nerd\n(312) 933-8798',
+};
+const DEMO_USERS = [
+  { id: 'demo-amy', full_name: 'Amy Beck', role: 'admin', email: 'amy@demo' },
+  { id: 'demo-george', full_name: 'George Davis', role: 'admin', email: 'george@demo' },
+  { id: 'demo-tech', full_name: 'Cultivation Tech', role: 'tech', email: 'tech@demo' },
+];
+
+/* ---------- small helpers ---------- */
+const $ = s => document.querySelector(s);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const uid = () => (crypto.randomUUID ? crypto.randomUUID() : 'id-' + Date.now() + '-' + Math.random().toString(16).slice(2));
+const now = () => new Date().toISOString();
+const fmtQty = n => n == null ? '' : (Math.round(n * 100) / 100).toString();
+const money = n => n == null ? '' : '$' + Number(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const fmtDate = d => d ? new Date(d.length === 10 ? d + 'T12:00:00' : d).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : '';
+const fmtWhen = d => d ? new Date(d).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : '';
+function parseQty(s) {
+  s = String(s).trim(); if (s === '') return null;
+  const mixed = s.match(/^(\d+)\s+(\d+)\/(\d+)$/); if (mixed) return +mixed[1] + mixed[2] / mixed[3];
+  const frac = s.match(/^(\d*\.?\d+)\/(\d*\.?\d+)$/); if (frac) return frac[1] / frac[2];
+  const n = Number(s); return isFinite(n) ? n : NaN;
+}
+function toast(msg, kind = '') {
+  document.querySelectorAll('.toast').forEach(x => x.remove());
+  const t = document.createElement('div'); t.className = 'toast ' + kind; t.textContent = msg; t.setAttribute('role', 'status');
+  document.body.appendChild(t); setTimeout(() => t.remove(), 2400);
+}
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* storage unavailable: keep in memory */ } },
+};
+
+/* ---------- data layer: same calls for demo and Supabase ---------- */
+const DEMO_KEY = 'pn-sup-demo-v2';
+let demo = null;
+const db = {
+  async load() {
+    if (LIVE) {
+      const [it, or, rq, st, pr] = await Promise.all([
+        sb.from('sup_items').select('*').order('sort_order'),
+        sb.from('sup_orders').select('*').order('ordered_at', { ascending: false }),
+        sb.from('sup_requests').select('*').order('created_at', { ascending: false }),
+        sb.from('sup_settings').select('*'),
+        sb.from('profiles').select('id, full_name, role'),
+      ]);
+      for (const r of [it, or, rq, st, pr]) if (r.error) throw r.error;
+      const settings = structuredClone(DEFAULT_SETTINGS);
+      for (const row of st.data) settings[row.key] = row.value;
+      return { items: it.data, orders: or.data, requests: rq.data, settings, people: pr.data };
+    }
+    const seed = await fetch('seed.json').then(r => r.json());
+    demo = store.get(DEMO_KEY, null) || { itemPatches: {}, counts: [], orders: [], requests: [], settings: structuredClone(DEFAULT_SETTINGS) };
+    if (!demo.settings.walk_order) demo.settings.walk_order = seed.walk_order || {};
+    const items = seed.items.map(i => ({ on_hand: null, counted_at: null, counted_by: null, buy_flag: false, loc_counts: {}, ...i, ...(demo.itemPatches[i.id] || {}) }));
+    return { items, orders: demo.orders, requests: demo.requests, settings: demo.settings, people: DEMO_USERS };
+  },
+  async update(table, id, patch) {
+    if (LIVE) { const { error } = await sb.from(table).update(patch).eq('id', id); if (error) throw error; return; }
+    if (table === 'sup_items') demo.itemPatches[id] = { ...(demo.itemPatches[id] || {}), ...patch };
+    else { const arr = table === 'sup_orders' ? demo.orders : demo.requests; Object.assign(arr.find(r => r.id === id), patch); }
+    store.set(DEMO_KEY, demo);
+  },
+  async insert(table, rows) {
+    rows = [].concat(rows);
+    if (LIVE) { const { error } = await sb.from(table).insert(rows); if (error) throw error; return; }
+    const arr = { sup_orders: demo.orders, sup_requests: demo.requests, sup_counts: demo.counts }[table];
+    arr.unshift(...rows); store.set(DEMO_KEY, demo);
+  },
+  async saveSetting(key, value) {
+    if (LIVE) { const { error } = await sb.from('sup_settings').upsert({ key, value }); if (error) throw error; return; }
+    demo.settings[key] = value; store.set(DEMO_KEY, demo);
+  },
+  async uploadPhoto(file) {
+    const blob = await shrink(file);
+    if (LIVE) {
+      const path = `${S.user.id}/${uid()}.jpg`;
+      const { error } = await sb.storage.from('supply-photos').upload(path, blob, { contentType: 'image/jpeg' });
+      if (error) throw error; return path;
+    }
+    return await new Promise(res => { const r = new FileReader(); r.onload = () => res(r.result); r.readAsDataURL(blob); });
+  },
+  async photoUrl(p) {
+    if (!LIVE || p.startsWith('data:')) return p;
+    const { data } = await sb.storage.from('supply-photos').createSignedUrl(p, 3600); return data?.signedUrl || '';
+  },
+};
+async function shrink(file, max = 1280) {
+  const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = URL.createObjectURL(file); });
+  const k = Math.min(1, max / Math.max(img.width, img.height));
+  const c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+  c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+  return await new Promise(res => c.toBlob(res, 'image/jpeg', 0.75));
+}
+
+/* ---------- state ---------- */
+const S = {
+  user: null, data: null,
+  facility: store.get('pn-sup-facility', 'Paw Paw'),
+  view: store.get('pn-sup-view', 'count'),
+  area: {}, stop: {}, vendor: {}, countMode: 'walk', group: 'all', countFilter: 'all', orderFilter: 'open', reqFilter: 'active', q: '',
+  selected: {},
+};
+const isAdmin = () => S.user && (S.user.role === 'admin' || ADMIN_EMAILS.includes((S.user.email || '').toLowerCase()));
+const personName = id => (S.data.people.find(p => p.id === id) || {}).full_name || (id ? 'Someone' : '');
+const facItems = () => S.data.items.filter(i => i.facility === S.facility);
+const openOrderFor = id => S.data.orders.find(o => o.item_id === id && !o.received);
+
+function itemPrice(i) {
+  const v = (i.preferred_vendor || '').toLowerCase();
+  if (v === 'morr') return i.morr_price_ship ?? i.morr_price ?? i.other_price;
+  if (v === 'griffin') return i.griffin_price_ship ?? i.griffin_price ?? i.other_price;
+  return i.other_price ?? i.morr_price_ship ?? i.griffin_price_ship;
+}
+/* ---------- filter swap math ---------- */
+const FREQ = [
+  { v: 'weeks', l: 'Every N weeks' }, { v: 'months', l: 'Every N months' },
+  { v: 'harvest', l: 'Every N harvests' }, { v: 'per_year', l: 'N times a year' },
+];
+const harvests = () => Number(S.data.settings.harvests_per_year) || 5.8;
+function swapsPerYear(p) {
+  const n = Number(p.n) || 1;
+  return p.every === 'weeks' ? 52 / n : p.every === 'months' ? 12 / n : p.every === 'harvest' ? harvests() / n : n;
+}
+const perSwap = p => (Number(p.units) || 0) * (Number(p.per_unit) || 1);
+const perYear = i => (i.placements || []).reduce((s, p) => s + perSwap(p) * swapsPerYear(p), 0);
+const keepWeeks = i => Number(i.keep_weeks) || 6;
+const r1 = n => Math.round(n * 10) / 10;
+const nextSwap = i => Math.max(0, ...(i.placements || []).map(perSwap));
+const isSub = i => /^subscription/i.test(i.reorder_rule || '');
+function effReorderAt(i) {
+  if (i.reorder_at != null) return i.reorder_at;
+  const y = perYear(i); if (!y) return null;
+  // Enough on the shelf for the biggest single swap, plus the weeks-of-use cushion
+  return Math.max(nextSwap(i), Math.ceil(y / 52 * keepWeeks(i)));
+}
+function effOrderQty(i) {
+  if (i.order_qty != null) return i.order_qty;
+  const y = perYear(i); if (!y) return 1;
+  return i.buy_months ? Math.ceil(y * i.buy_months / 12) : Math.max(1, nextSwap(i));
+}
+const buyLabel = i => i.buy_months ? (i.buy_months == 12 ? "a year's supply" : `${fmtQty(i.buy_months)} months' supply`) : 'one swap at a time';
+function freqLabel(p) {
+  const n = Number(p.n) || 1;
+  return p.every === 'weeks' ? (n === 1 ? 'weekly' : `every ${n} wks`) : p.every === 'months' ? (n === 1 ? 'monthly' : `every ${n} mo`)
+    : p.every === 'harvest' ? (n === 1 ? 'every harvest' : `every ${n} harvests`) : (n === 1 ? 'once a year' : `${n}× a year`);
+}
+/* ---------- interchangeable items ---------- */
+const gKey = i => `${i.facility}|${i.sub_group}`;
+const gMembers = i => i.sub_group ? S.data.items.filter(x => x.facility === i.facility && x.sub_group === i.sub_group && !NO_BUY.includes(x.status)) : [];
+const gConf = i => (S.data.settings.sub_groups || {})[gKey(i)] || {};
+const gUnit = i => i.sub_unit || gMembers(i).find(x => x.sub_unit)?.sub_unit || '';
+function gPreferred(i) { const m = gMembers(i), id = gConf(i).preferred_id; return m.find(x => x.id === id) || m[0]; }
+function gReorderAt(i) {
+  const c = gConf(i); if (c.reorder_at != null) return c.reorder_at;
+  const v = gMembers(i).map(x => (x.reorder_at ?? 0) * (x.sub_size || 1)); return v.length ? Math.max(...v) : null;
+}
+function gTotal(i) {
+  const m = gMembers(i); if (!m.some(x => x.on_hand != null)) return null;
+  return m.reduce((s, x) => s + (x.on_hand || 0) * (x.sub_size || 1), 0);
+}
+const inGroup = i => gMembers(i).length > 1;
+function itemState(i) {
+  if (NO_BUY.includes(i.status)) return { k: 'nobuy', l: i.status, c: '' };
+  if (openOrderFor(i.id)) return { k: 'onorder', l: 'On order', c: 'b-onorder' };
+  if (inGroup(i)) {
+    const m = gMembers(i), pref = gPreferred(i), tot = gTotal(i), ra = gReorderAt(i);
+    if (m.some(x => openOrderFor(x.id))) return { k: 'covered', l: 'Group on order', c: 'b-onorder' };
+    if (i.buy_flag) return { k: 'order', l: 'Added to list', c: 'b-order' };
+    if (tot == null) return { k: 'uncounted', l: 'Not counted', c: '' };
+    if (ra != null && tot <= ra) return i.id === pref.id ? { k: 'order', l: 'Order', c: 'b-order' } : { k: 'covered', l: 'Group low: ordering ' + pref.item, c: 'b-low' };
+    if (ra != null && tot <= ra * 1.5) return { k: 'low', l: 'Group getting low', c: 'b-low' };
+    return { k: 'ok', l: 'Group OK', c: 'b-ok' };
+  }
+  if (i.buy_flag) return { k: 'order', l: 'Added to list', c: 'b-order' };
+  const ra = effReorderAt(i);
+  if (ra == null) return { k: 'asneeded', l: i.status === 'Buy as needed' ? 'As needed' : 'Scheduled / as needed', c: '' };
+  if (i.on_hand == null) return { k: 'uncounted', l: 'Not counted', c: '' };
+  { const ls = itemLocs(i), missing = ls.filter(l => !locEntry(i, l));
+    if (ls.length > 1 && missing.length && !i.loc_counts?.['']) return { k: 'partial', l: 'Count ' + locLabel(missing[0]) + ' too', c: '' }; }
+  if (i.on_hand <= ra) return { k: 'order', l: 'Order', c: 'b-order' };
+  if (i.on_hand <= ra * 1.5) return { k: 'low', l: 'Getting low', c: 'b-low' };
+  return { k: 'ok', l: 'OK', c: 'b-ok' };
+}
+const toBuy = () => facItems().filter(i => itemState(i).k === 'order');
+
+/* ---------- auth ---------- */
+async function boot() {
+  $('#demoFlag').hidden = LIVE;
+  $('#facility').value = S.facility;
+  if (LIVE) {
+    const { data } = await sb.auth.getSession();
+    if (!data.session) return renderLogin();
+    await setLiveUser(data.session.user);
+  } else {
+    const id = store.get('pn-sup-demo-user', 'demo-amy');
+    S.user = DEMO_USERS.find(u => u.id === id) || DEMO_USERS[0];
+  }
+  await reload();
+}
+async function setLiveUser(u) {
+  const { data } = await sb.from('profiles').select('*').eq('id', u.id).maybeSingle();
+  S.user = { id: u.id, email: u.email, full_name: data?.full_name || u.email, role: data?.role || 'tech' };
+}
+function renderLogin() {
+  $('#tabs').hidden = true; $('#userChip').textContent = '';
+  $('#app').innerHTML = `<div class="login card"><img src="logo.svg" alt="Plant Nerd"><h1>Supplies</h1>
+    <p class="muted">Sign in with the email and password Amy set up for you.</p>
+    <form id="loginForm"><div class="field"><label for="le">Email</label><input id="le" type="email" autocomplete="email" required></div>
+    <div class="field"><label for="lp">Password</label><input id="lp" type="password" autocomplete="current-password"></div>
+    <button type="submit" style="width:100%">Sign in</button></form></div>`;
+  $('#loginForm').onsubmit = async e => {
+    e.preventDefault();
+    const email = $('#le').value.trim(), password = $('#lp').value;
+    const r = password ? await sb.auth.signInWithPassword({ email, password })
+      : await sb.auth.signInWithOtp({ email, options: { emailRedirectTo: location.href.split('#')[0] } });
+    if (r.error) return toast(r.error.message, 'error');
+    if (!password) return toast('Check your email for a sign-in link', 'success');
+    await setLiveUser(r.data.user); await reload();
+  };
+}
+async function reload() {
+  try { S.data = await db.load(); }
+  catch (e) { $('#app').innerHTML = `<p class="empty">Couldn't load supplies: ${esc(e.message)}</p>`; return; }
+  $('#tabs').hidden = false;
+  $('#userChip').innerHTML = `<strong>${esc(S.user.full_name.split(' ')[0])}</strong>${isAdmin() ? ' · admin' : ''}`;
+  render();
+}
+
+/* ---------- render router ---------- */
+function render() {
+  document.querySelectorAll('nav.tabs button').forEach(b => b.classList.toggle('active', b.dataset.view === S.view));
+  const nBuy = toBuy().length, nReq = S.data.requests.filter(r => r.facility === S.facility && r.status === 'new').length;
+  $('#buyDot').hidden = !nBuy; $('#buyDot').textContent = nBuy;
+  $('#reqDot').hidden = !(nReq && isAdmin()); $('#reqDot').textContent = nReq;
+  $('#savebar').hidden = S.view !== 'count';
+  ({ count: renderCount, buy: renderBuy, orders: renderOrders, requests: renderRequests, more: renderMore }[S.view] || renderCount)();
+}
+
+/* ---------- COUNT ---------- */
+/* Locations: an item can be kept in several spots (main first, then backstock).
+   Each spot keeps its own last count in loc_counts; on hand = the sum of every spot's last count. */
+const NOLOC = '';
+const locLabel = l => l || 'No location set';
+const itemLocs = i => (i.locations && i.locations.length) ? i.locations : [NOLOC];
+const locEntry = (i, l) => (i.loc_counts || {})[l] || null;
+function sumOnHand(i) {
+  const lc = i.loc_counts || {}, ks = itemLocs(i).filter(l => lc[l] && lc[l].qty != null);
+  return ks.length ? ks.reduce((s, l) => s + lc[l].qty, 0) : null;
+}
+const isToday = d => d && new Date(d).toDateString() === new Date().toDateString();
+function areasFor(fac) {
+  const set = [...new Set(S.data.items.filter(i => i.facility === fac).map(i => i.area))];
+  return set.sort((a, b) => AREA_ORDER.indexOf(a) - AREA_ORDER.indexOf(b));
+}
+function walkStops(fac, area) {
+  const used = new Set(); S.data.items.filter(i => i.facility === fac && i.area === area).forEach(i => itemLocs(i).forEach(l => used.add(l)));
+  const saved = ((S.data.settings.walk_order || {})[`${fac}|${area}`] || []).filter(l => used.has(l));
+  return saved.concat([...used].filter(l => !saved.includes(l)));
+}
+const stepTimers = {};
+function setSaved(state) {
+  const el = $('#savebar'); if (!el) return;
+  el.hidden = false;
+  el.textContent = state === 'saving' ? 'Saving…' : state === 'error' ? 'Not saved: check your connection' : 'All changes saved';
+  el.className = 'savebar ' + state;
+}
+function renderCount() {
+  const areas = areasFor(S.facility);
+  const area = areas.includes(S.area[S.facility]) ? S.area[S.facility] : areas[0];
+  S.area[S.facility] = area;
+  const areaAll = facItems().filter(i => i.area === area);
+  const last = areaAll.map(i => i.counted_at).filter(Boolean).sort().pop();
+  const mode = S.countMode || 'walk';
+  const head = `
+    <div class="view-head"><div><h1>Count</h1><p>${esc(S.facility)} · ${esc(area)} · ${last ? 'last count ' + esc(fmtWhen(last)) : 'not counted yet'}</p></div></div>
+    <div class="chips wrap" role="tablist" aria-label="Area">${areas.map(a => `<button class="chip ${a === area ? 'active' : ''}" data-area="${esc(a)}">${esc(a)}<span class="n">${S.data.items.filter(i => i.facility === S.facility && i.area === a).length}</span></button>`).join('')}</div>
+    <div class="seg" role="tablist" aria-label="How to count"><button class="${mode === 'walk' ? 'on' : ''}" data-mode="walk">Walk route</button><button class="${mode === 'item' ? 'on' : ''}" data-mode="item">By item</button><button class="${mode === 'vendor' ? 'on' : ''}" data-mode="vendor">By vendor</button></div>`;
+  $('#app').innerHTML = (mode === 'vendor' ? head.replace(/<div class="chips wrap" role="tablist" aria-label="Area">[\s\S]*?<\/div>/, '') : head) + (mode === 'walk' ? walkBody(area, areaAll) : mode === 'vendor' ? vendorBody() : itemBody(areaAll));
+  if ($('#vendorPick')) $('#vendorPick').onchange = e => { S.vendor[S.facility] = e.target.value; render(); };
+  $('#app').querySelectorAll('[data-area]').forEach(b => b.onclick = () => { S.area[S.facility] = b.dataset.area; S.q = ''; render(); });
+  $('#app').querySelectorAll('[data-mode]').forEach(b => b.onclick = () => { S.countMode = b.dataset.mode; render(); window.scrollTo(0, 0); });
+  $('#app').querySelectorAll('[data-cf]').forEach(b => b.onclick = () => { S.countFilter = b.dataset.cf; render(); });
+  $('#app').querySelectorAll('[data-stop]').forEach(b => b.onclick = () => { S.stop[`${S.facility}|${area}`] = +b.dataset.stop; render(); window.scrollTo(0, 0); });
+  if ($('#q')) $('#q').oninput = e => { S.q = e.target.value; const pos = e.target.selectionStart; render(); const el = $('#q'); el.focus(); el.setSelectionRange(pos, pos); };
+  $('#app').querySelectorAll('input[data-count]').forEach(inp => {
+    inp.onchange = () => saveCount(inp);
+    inp.onkeydown = e => {
+      if (e.key !== 'Enter') return;
+      e.preventDefault();
+      const all = [...document.querySelectorAll('input[data-count]')], nx = all[all.indexOf(inp) + 1];
+      S.nextFocus = nx ? nx.dataset.key : null;
+      const it = S.data.items.find(x => x.id === inp.dataset.count), cur = locEntry(it, inp.dataset.loc);
+      if (inp.value === fmtQty(cur ? cur.qty : null)) { nx ? nx.focus() : inp.blur(); S.nextFocus = null; } else inp.blur();
+    };
+  });
+  $('#app').querySelectorAll('[data-step]').forEach(b => b.onclick = () => {
+    const inp = document.querySelector(`input[data-key="${CSS.escape(b.dataset.step)}"]`);
+    const cur = parseQty(inp.value); const v = Math.max(0, (Number.isNaN(cur) || cur == null ? 0 : cur) + Number(b.dataset.d));
+    inp.value = fmtQty(Math.round(v * 1000) / 1000); setSaved('saving');
+    clearTimeout(stepTimers[b.dataset.step]); stepTimers[b.dataset.step] = setTimeout(() => { delete stepTimers[b.dataset.step]; saveCount(inp); }, 700);
+  });
+  $('#app').querySelectorAll('[data-none]').forEach(b => b.onclick = () => { const [id, ...l] = b.dataset.none.split('|'); const inp = document.querySelector(`input[data-key="${CSS.escape(b.dataset.none)}"]`); inp.value = '0'; saveCount(inp); });
+  $('#app').querySelectorAll('[data-edit]').forEach(b => b.onclick = () => editItem(b.dataset.edit));
+  $('#app').querySelectorAll('[data-swap]').forEach(b => b.onclick = () => editSwaps(b.dataset.swap));
+  $('#app').querySelectorAll('[data-flag]').forEach(b => b.onclick = () => toggleFlag(b.dataset.flag));
+  $('#app').querySelectorAll('[data-gobuy]').forEach(b => b.onclick = () => { S.view = 'buy'; render(); window.scrollTo(0, 0); });
+  if (S.nextFocus) { const nx = document.querySelector(`input[data-key="${CSS.escape(S.nextFocus)}"]`); S.nextFocus = null; if (nx) { nx.focus(); nx.select(); } }
+}
+function walkBody(area, areaAll) {
+  const stops = walkStops(S.facility, area);
+  const key = `${S.facility}|${area}`;
+  let n = Math.min(S.stop[key] || 0, stops.length - 1); if (n < 0) n = 0; S.stop[key] = n;
+  const stop = stops[n];
+  const here = areaAll.filter(i => itemLocs(i).includes(stop) && !NO_BUY.includes(i.status));
+  const done = here.filter(i => isToday(locEntry(i, stop)?.at)).length;
+  return `
+    <div class="stops" role="tablist" aria-label="Stops">${stops.map((s, k) => {
+      const its = areaAll.filter(i => itemLocs(i).includes(s) && !NO_BUY.includes(i.status)), d = its.filter(i => isToday(locEntry(i, s)?.at)).length;
+      return `<button class="stopchip ${k === n ? 'active' : ''} ${its.length && d === its.length ? 'done' : ''}" data-stop="${k}"><span class="num">${k + 1}</span>${esc(locLabel(s))}<span class="n">${d}/${its.length}</span></button>`;
+    }).join('')}</div>
+    <div class="stophead"><div class="muted" style="font-size:12px">Stop ${n + 1} of ${stops.length} · ${done} of ${here.length} counted today</div><h2>${esc(locLabel(stop))}</h2></div>
+    ${here.map(i => walkCard(i, stop)).join('') || '<p class="empty">Nothing is kept here.</p>'}
+    <div class="walknav">${n > 0 ? `<button class="secondary" data-stop="${n - 1}">← ${esc(locLabel(stops[n - 1]))}</button>` : '<span></span>'}${n < stops.length - 1 ? `<button data-stop="${n + 1}">Next: ${esc(locLabel(stops[n + 1]))} →</button>` : '<button data-mode="item" class="secondary">Done: review by item</button>'}</div>`;
+}
+function vendorBody() {
+  const all = facItems().filter(i => !NO_BUY.includes(i.status));
+  const counts = {}; all.forEach(i => { const v = i.preferred_vendor || 'No vendor set'; counts[v] = (counts[v] || 0) + 1; });
+  const names = Object.keys(counts).sort((a, b) => counts[b] - counts[a] || a.localeCompare(b));
+  const v = names.includes(S.vendor[S.facility]) ? S.vendor[S.facility] : names[0];
+  S.vendor[S.facility] = v;
+  const list = all.filter(i => (i.preferred_vendor || 'No vendor set') === v);
+  const areas = areasFor(S.facility).filter(a => list.some(i => i.area === a));
+  const nOrder = list.filter(i => itemState(i).k === 'order').length, nDone = list.filter(i => isToday(i.counted_at)).length;
+  return `
+    <div class="field" style="margin-bottom:8px"><label for="vendorPick">Vendor</label><select id="vendorPick">${names.map(n => `<option value="${esc(n)}" ${n === v ? 'selected' : ''}>${esc(n)} (${counts[n]})</option>`).join('')}</select></div>
+    <p class="muted" style="margin:0 0 8px;font-size:13px">Every ${esc(v)} item at ${esc(S.facility)}, all areas · ${nDone} of ${list.length} counted today${nOrder ? ` · <strong style="color:var(--urgent)">${nOrder} to order</strong>` : ''}</p>
+    ${areas.map(a => `<div class="section-title">${esc(a)}</div>` + list.filter(i => i.area === a).map(itemCard).join('')).join('')}
+    <div class="walknav"><button class="secondary" data-gobuy="1">See the ${esc(v)} order on To Buy →</button></div>`;
+}
+function itemBody(areaAll) {
+  const q = S.q.toLowerCase();
+  const list = areaAll.filter(i => {
+    const st = itemState(i).k;
+    if (S.countFilter === 'order' && st !== 'order') return false;
+    if (S.countFilter === 'uncounted' && st !== 'uncounted') return false;
+    return !q || [i.item, i.full_name, (i.locations || []).join(' '), i.preferred_vendor].some(v => (v || '').toLowerCase().includes(q));
+  });
+  const nOrder = areaAll.filter(i => itemState(i).k === 'order').length;
+  const nUnc = areaAll.filter(i => itemState(i).k === 'uncounted').length;
+  return `
+    <input class="search" id="q" type="search" placeholder="Search items, locations, vendor" value="${esc(S.q)}">
+    <div class="chips">
+      <button class="chip ${S.countFilter === 'all' ? 'active' : ''}" data-cf="all">All<span class="n">${areaAll.length}</span></button>
+      <button class="chip ${S.countFilter === 'order' ? 'active' : ''}" data-cf="order">Need to order<span class="n">${nOrder}</span></button>
+      <button class="chip ${S.countFilter === 'uncounted' ? 'active' : ''}" data-cf="uncounted">Not counted<span class="n">${nUnc}</span></button>
+    </div>
+    ${list.map(itemCard).join('') || '<p class="empty">No items match.</p>'}`;
+}
+/* Card pieces shared by Walk and By item: stepper, "what to count" prompt, Amy's reorder wording, last counted */
+const lcFirst = s => s ? s[0].toLowerCase() + s.slice(1) : s;
+/* count_note applies everywhere; loc_notes only at that place (e.g. Mom Room: "Ask Justin") */
+const countNote = (i, at) => {
+  const ln = i.loc_notes || {}, out = [];
+  if (i.count_note) out.push(i.count_note[0].toUpperCase() + i.count_note.slice(1));
+  if (at !== undefined) { if (ln[at]) out.push(ln[at]); }
+  else Object.entries(ln).forEach(([l, n]) => out.push(`${l}: ${n}`));
+  return out.map(n => `<div class="cnote">${esc(n)}</div>`).join('');
+};
+const countPrompt = i => i.unit ? `Count each ${lcFirst(i.unit)}` : 'Count how many';
+function ruleText(i) {
+  if (inGroup(i)) return `Order qty ${fmtQty(effOrderQty(i))} when the group is low`;
+  if (i.reorder_rule) return i.reorder_rule;
+  const ra = effReorderAt(i);
+  return ra != null ? `Reorder at ${fmtQty(ra)} or less; order ${fmtQty(effOrderQty(i))}` : (i.status || '');
+}
+function lastCounted(i, loc) {
+  const e = loc === undefined ? null : locEntry(i, loc), at = e ? e.at : i.counted_at;
+  return at ? `Last counted ${new Date(at).toLocaleDateString('en-US')}${e && e.by ? ' by ' + personName(e.by).split(' ')[0] : ''}` : 'Not counted yet';
+}
+function stepper(i, loc, label) {
+  const e = locEntry(i, loc), k = `${i.id}|${loc}`;
+  return `<div class="stepper"><button type="button" class="step" data-step="${esc(k)}" data-d="-1" aria-label="One less ${esc(label)}">−</button><input data-count="${esc(i.id)}" data-loc="${esc(loc)}" data-key="${esc(k)}" inputmode="decimal" aria-label="${esc(label)}" value="${esc(fmtQty(e ? e.qty : null))}" placeholder="–"><button type="button" class="step" data-step="${esc(k)}" data-d="1" aria-label="One more ${esc(label)}">+</button></div>`;
+}
+function pills(i, st) {
+  return `<span class="pills">${i.criticality ? `<span class="pill crit-${esc(i.criticality.toLowerCase())}">${esc(['Critical', 'Highest'].includes(i.criticality) ? i.criticality : i.criticality + ' priority')}</span>` : ''}${st.k === 'order' || st.k === 'onorder' || st.k === 'low' || st.k === 'covered' ? `<span class="pill ${st.c}">${esc(st.l)}</span>` : ''}</span>`;
+}
+function walkCard(i, stop) {
+  const st = itemState(i), tot = sumOnHand(i);
+  const others = itemLocs(i).filter(l => l !== stop).map(l => { const x = locEntry(i, l); return `${esc(locLabel(l))}: ${x ? esc(fmtQty(x.qty)) + (isToday(x.at) ? '' : ' <span class="stale">(' + esc(fmtDate(x.at)) + ')</span>') : '<span class="stale">not counted</span>'}`; });
+  return `<div class="card icard">
+    <div class="ihead"><div class="name">${esc(i.item)}</div>${pills(i, st)}</div>
+    ${vendorLine(i)}
+    <div class="stepline">${stepper(i, stop, i.item + ' at ' + locLabel(stop))}<button class="sm ghost" data-none="${esc(i.id + '|' + stop)}">None here</button></div>
+    <div class="prompt">${esc(countPrompt(i))}${itemLocs(i).length > 1 ? ' here' : ''}</div>${countNote(i, stop)}
+    ${itemLocs(i).length > 1 ? `<div class="totline">Total <strong>${tot == null ? '–' : esc(fmtQty(r1(tot)))}</strong> · ${others.join(' · ')}</div>` : ''}
+    <div class="ruletext">${esc(ruleText(i))}</div>
+    <div class="last">${esc(lastCounted(i, stop))}</div>
+  </div>`;
+}
+function itemCard(i) {
+  const st = itemState(i), canCount = !NO_BUY.includes(i.status);
+  const counts = (effReorderAt(i) != null || inGroup(i)) && canCount;
+  const locs = itemLocs(i), tot = sumOnHand(i);
+  const body = !canCount ? ''
+    : locs.length === 1 ? `<div class="stepline">${stepper(i, locs[0], i.item)}</div>`
+    : `<div class="locrows">${locs.map((l, k) => { const e = locEntry(i, l); return `<div class="locrow"><span>${k ? 'Backstock: ' : ''}${esc(locLabel(l))}${e && !isToday(e.at) ? ` <span class="stale">(${esc(fmtDate(e.at))})</span>` : ''}</span>${stepper(i, l, i.item + ' at ' + locLabel(l))}</div>`; }).join('')}<div class="locrow tot"><span>Total</span><strong>${tot == null ? '–' : esc(fmtQty(r1(tot)))}</strong></div></div>`;
+  return `<div class="card icard">
+    <div class="ihead"><div class="name">${esc(i.item)}</div>${pills(i, st)}</div>
+    ${vendorLine(i)}
+    ${locs.length === 1 && locs[0] ? `<div class="sku">${esc(locs[0])}</div>` : ''}
+    ${body}
+    ${canCount ? `<div class="prompt">${esc(countPrompt(i))}</div>${countNote(i)}` : ''}
+    ${inGroup(i) ? `<div class="subbar"><strong>⇄ Interchangeable: ${esc(i.sub_group)}</strong> · ${esc(fmtQty(i.sub_size))} ${esc(gUnit(i))} each<br>${gTotal(i) != null ? `Group total ${esc(fmtQty(r1(gTotal(i))))} ${esc(gUnit(i))}` : 'Group not counted'} · reorder at ${esc(fmtQty(gReorderAt(i)))} ${esc(gUnit(i))} · orders ${esc(gPreferred(i).item)}</div>` : ''}
+    ${st.k === 'partial' ? `<div class="totline stale">${esc(st.l)}</div>` : ''}
+    <div class="ruletext">${esc(ruleText(i))}</div>
+    <div class="ifoot"><span class="last">${esc(canCount ? lastCounted(i) : (i.status || ''))}</span>
+      <span style="display:flex;gap:4px">${!counts && canCount && st.k !== 'onorder' ? `<button class="sm secondary" data-flag="${esc(i.id)}">${i.buy_flag ? 'Remove from list' : 'Add to list'}</button>` : ''}${isAdmin() ? `<button class="sm ghost" data-edit="${esc(i.id)}" aria-label="Edit ${esc(i.item)}">Edit</button>` : ''}</span></div>
+  </div>`;
+}
+const vendorLine = i => (i.preferred_vendor || sku(i)) ? `<div class="sku">${i.preferred_vendor ? 'From <strong>' + esc(i.preferred_vendor) + '</strong>' : ''}${i.preferred_vendor && sku(i) ? ' · ' : ''}${sku(i) ? '#' + esc(sku(i)) : ''}</div>` : '';
+function sku(i) {
+  const v = (i.preferred_vendor || '').toLowerCase();
+  return v === 'morr' ? i.morr_item : v === 'griffin' ? i.griffin_item : i.other_sku;
+}
+async function saveCount(inp) {
+  const i = S.data.items.find(x => x.id === inp.dataset.count), loc = inp.dataset.loc || NOLOC;
+  const v = parseQty(inp.value), prev = locEntry(i, loc);
+  if (Number.isNaN(v)) { toast('Enter a number, like 3, 0.5 or 2/3', 'error'); inp.value = fmtQty(prev ? prev.qty : null); return; }
+  const lc = { ...(i.loc_counts || {}) };
+  if (v == null) delete lc[loc]; else lc[loc] = { qty: v, at: now(), by: S.user.id };
+  const tmp = { ...i, loc_counts: lc };
+  const patch = { loc_counts: lc, on_hand: sumOnHand(tmp), counted_at: now(), counted_by: S.user.id };
+  try {
+    await db.update('sup_items', i.id, patch);
+    if (v != null) await db.insert('sup_counts', { id: uid(), item_id: i.id, location: loc || null, qty: v, counted_by: S.user.id, counted_at: patch.counted_at });
+    Object.assign(i, patch);
+    const st = itemState(i);
+    if (st.k === 'order') toast(`${i.item}: added to To Buy`);
+    setSaved('saved');
+    const y = window.scrollY; render(); window.scrollTo(0, y);
+  } catch (e) { setSaved('error'); toast(e.message, 'error'); }
+}
+async function toggleFlag(id) {
+  const i = S.data.items.find(x => x.id === id);
+  try { await db.update('sup_items', id, { buy_flag: !i.buy_flag }); i.buy_flag = !i.buy_flag; render(); } catch (e) { toast(e.message, 'error'); }
+}
+function editItem(id) {
+  const i = S.data.items.find(x => x.id === id);
+  modal(`Edit ${i.item}`, `
+    <div class="field-row"><div class="field"><label for="e1">Reorder at</label><input id="e1" inputmode="decimal" value="${esc(fmtQty(i.reorder_at))}"></div>
+    <div class="field"><label for="e2">Order qty</label><input id="e2" inputmode="decimal" value="${esc(fmtQty(i.order_qty))}"></div></div>
+    <div class="field"><label for="e3">Unit</label><input id="e3" value="${esc(i.unit)}"></div>
+    <div class="field"><label for="e4">Preferred vendor</label><input id="e4" value="${esc(i.preferred_vendor)}"></div>
+    <div class="field"><label for="e5">Order link</label><input id="e5" type="url" value="${esc(i.order_link)}"></div>
+    <div class="field"><label for="e6">Locations (main spot first, then backstock; separate with ;)</label><input id="e6" value="${esc((i.locations || []).join('; '))}"></div>
+    <div class="section-title">Interchangeable with other items</div>
+    <div class="field"><label for="g1">Group name (same name = interchangeable)</label><input id="g1" list="gList" value="${esc(i.sub_group)}" placeholder="e.g. Potassium silicate">
+      <datalist id="gList">${[...new Set(S.data.items.filter(x => x.facility === i.facility && x.sub_group).map(x => x.sub_group))].map(g => `<option value="${esc(g)}">`).join('')}</datalist></div>
+    <div class="field-row"><div class="field"><label for="g2">Amount in one ${esc(i.unit || 'unit')}</label><input id="g2" inputmode="decimal" value="${esc(fmtQty(i.sub_size))}" placeholder="e.g. 50"></div>
+      <div class="field"><label for="g3">Group unit</label><input id="g3" value="${esc(i.sub_unit || (i.sub_group ? gUnit(i) : ''))}" placeholder="lb, gal"></div></div>
+    ${i.sub_group ? `<div class="field-row"><div class="field"><label for="g4">Group reorder at (${esc(gUnit(i))})</label><input id="g4" inputmode="decimal" value="${esc(fmtQty(gReorderAt(i)))}"></div>
+      <div class="field"><label class="check" style="margin-top:22px;text-transform:none;letter-spacing:0;font-size:14px;color:var(--text)"><input type="checkbox" id="g5" ${gPreferred(i)?.id === i.id ? 'checked' : ''}> Order this one</label></div></div>` : ''}
+    <div class="field"><label for="e7">Notes</label><textarea id="e7">${esc(i.notes)}</textarea></div>
+    <p class="muted" style="font-size:12px">${esc(i.full_name || '')}${i.how_to_order ? '<br>How to order: ' + esc(i.how_to_order) : ''}</p>`,
+    [{ l: 'Cancel', c: 'secondary' }, { l: 'Save', run: async () => {
+      const patch = { reorder_at: parseQty($('#e1').value), order_qty: parseQty($('#e2').value), unit: $('#e3').value.trim() || null,
+        preferred_vendor: $('#e4').value.trim() || null, order_link: $('#e5').value.trim() || null, locations: [...new Set($('#e6').value.split(';').map(x => x.trim()).filter(Boolean))], notes: $('#e7').value.trim() || null };
+      if ([patch.reorder_at, patch.order_qty].some(Number.isNaN)) { toast('Reorder at and order qty must be numbers', 'error'); return false; }
+      const gs = parseQty($('#g2').value);
+      if (Number.isNaN(gs)) { toast('Amount must be a number', 'error'); return false; }
+      Object.assign(patch, { sub_group: $('#g1').value.trim() || null, sub_size: gs, sub_unit: $('#g3').value.trim() || null });
+      await db.update('sup_items', id, patch); Object.assign(i, patch);
+      if (patch.sub_group && $('#g4')) {
+        const all = structuredClone(S.data.settings.sub_groups || {}), k = gKey(i), cur = all[k] || {};
+        const gr = parseQty($('#g4').value);
+        if (!Number.isNaN(gr)) cur.reorder_at = gr;
+        if ($('#g5').checked) cur.preferred_id = i.id; else if (cur.preferred_id === i.id) delete cur.preferred_id;
+        all[k] = cur; await db.saveSetting('sub_groups', all); S.data.settings.sub_groups = all;
+      }
+      render(); toast('Item saved', 'success');
+    } }]);
+}
+
+function editSwaps(id) {
+  const i = S.data.items.find(x => x.id === id);
+  let rows = structuredClone(i.placements || []);
+  const admin = isAdmin();
+  const table = () => {
+    const tot = rows.reduce((s, p) => s + perSwap(p) * swapsPerYear(p), 0);
+    return `<table class="swaps"><thead><tr><th>Location</th><th>Per swap</th><th>Swaps/yr</th><th>Per yr</th></tr></thead><tbody>${rows.map(p =>
+      `<tr><td>${esc(p.location || '–')}</td><td>${esc(fmtQty(perSwap(p)))}</td><td>${esc(fmtQty(r1(swapsPerYear(p))))}</td><td>${esc(fmtQty(r1(perSwap(p) * swapsPerYear(p))))}</td></tr>`).join('') || '<tr><td colspan="4" class="muted">No locations yet</td></tr>'}</tbody>
+      <tfoot><tr><td>Total</td><td></td><td></td><td>${esc(fmtQty(r1(tot)))}</td></tr><tr><td class="muted" style="font-weight:400" colspan="3">Average per month</td><td>${esc(fmtQty(r1(tot / 12)))}</td></tr></tfoot></table>
+      ${tot && itemPrice(i) ? `<p class="muted" style="margin:0 0 12px;font-size:13px">About ${money(tot * itemPrice(i))} a year at ${money(itemPrice(i))} each.</p>` : ''}`;
+  };
+  const editor = () => rows.map((p, n) => `<div class="prow">
+      <div class="field"><label for="pl${n}">Location / unit</label><input id="pl${n}" data-p="${n}" data-k="location" value="${esc(p.location)}" placeholder="e.g. Flower Rooms"></div>
+      <div class="field-row"><div class="field"><label for="pu${n}">How many units</label><input id="pu${n}" data-p="${n}" data-k="units" inputmode="decimal" value="${esc(fmtQty(p.units))}"></div>
+        <div class="field"><label for="pp${n}">Filters per unit</label><input id="pp${n}" data-p="${n}" data-k="per_unit" inputmode="decimal" value="${esc(fmtQty(p.per_unit ?? 1))}"></div></div>
+      <div class="field-row"><div class="field"><label for="pe${n}">Swap</label><select id="pe${n}" data-p="${n}" data-k="every">${FREQ.map(f => `<option value="${f.v}" ${f.v === p.every ? 'selected' : ''}>${f.l}</option>`).join('')}</select></div>
+        <div class="field"><label for="pn${n}">N</label><input id="pn${n}" data-p="${n}" data-k="n" inputmode="decimal" value="${esc(fmtQty(p.n ?? 1))}"></div></div>
+      <button class="sm ghost" type="button" data-del="${n}">Remove location</button></div>`).join('');
+  const draw = () => {
+    $('#swTable').innerHTML = table();
+    if (!admin) return;
+    $('#swRows').innerHTML = editor();
+    $('#swRows').querySelectorAll('[data-p]').forEach(el => el.oninput = el.onchange = () => {
+      const r = rows[el.dataset.p], k = el.dataset.k;
+      r[k] = ['units', 'per_unit', 'n'].includes(k) ? parseQty(el.value) : el.value;
+      $('#swTable').innerHTML = table();
+    });
+    $('#swRows').querySelectorAll('[data-del]').forEach(b => b.onclick = () => { rows.splice(+b.dataset.del, 1); draw(); });
+  };
+  modal(`${i.item}: units & swaps`, `
+    ${admin ? `<div class="field"><label for="sq">Equipment / unit</label><input id="sq" value="${esc(i.equipment)}" placeholder="e.g. PN Dehumidifiers"></div>` : `<p style="margin-top:0"><strong>${esc(i.equipment || 'No unit set')}</strong></p>`}
+    ${i.equipment_notes ? `<p class="muted" style="font-size:13px;margin-top:-6px">${esc(i.equipment_notes)}</p>` : ''}
+    <div id="swTable"></div>
+    ${admin ? `<div id="swRows"></div><button type="button" class="secondary" id="swAdd" style="width:100%;margin-bottom:14px">+ Add location</button>
+      <div class="field"><label for="sb">Buy at a time</label><select id="sb"><option value="">One swap</option>${[3, 4, 6, 12].map(m => `<option value="${m}" ${Number(i.buy_months) === m ? 'selected' : ''}>${m === 12 ? "A year's supply (12 months)" : m + " months' supply"}</option>`).join('')}</select></div>
+      <div class="field"><label for="sk">Keep this many weeks of use on the shelf</label><input id="sk" inputmode="decimal" value="${esc(fmtQty(i.keep_weeks))}" placeholder="6"></div>
+      <p class="muted" style="font-size:12px;margin-top:-6px">With no fixed "Reorder at", the app reorders when the shelf can't cover the biggest single swap or this many weeks of use, whichever is more. "Every harvest" uses ${esc(fmtQty(harvests()))} harvests per room per year (change under More).</p>` : ''}`,
+    admin ? [{ l: 'Cancel', c: 'secondary' }, { l: 'Save', run: async () => {
+      const clean = rows.filter(r => r.location || r.units).map(r => ({ location: (r.location || '').trim() || 'All units', units: r.units, per_unit: r.per_unit ?? 1, every: r.every || 'per_year', n: r.n ?? 1 }));
+      if (clean.some(r => [r.units, r.per_unit, r.n].some(v => v == null || Number.isNaN(v)))) { toast('Units, filters per unit and N must be numbers', 'error'); return false; }
+      const kw = parseQty($('#sk').value);
+      if (Number.isNaN(kw)) { toast('Weeks must be a number', 'error'); return false; }
+      const patch = { placements: clean, equipment: $('#sq').value.trim() || null, keep_weeks: kw, buy_months: $('#sb').value ? Number($('#sb').value) : null };
+      await db.update('sup_items', id, patch); Object.assign(i, patch); render(); toast('Swap schedule saved', 'success');
+    } }] : [{ l: 'Close', c: 'secondary' }]);
+  if (admin) $('#swAdd').onclick = () => { rows.push({ location: '', units: null, per_unit: 1, every: 'months', n: 3 }); draw(); };
+  draw();
+}
+
+/* ---------- TO BUY ---------- */
+function renderBuy() {
+  const lines = toBuy();
+  const groups = {};
+  for (const i of lines) (groups[i.preferred_vendor || 'No vendor set'] ||= []).push(i);
+  const names = Object.keys(groups).sort((a, b) => groups[b].length - groups[a].length);
+  const total = lines.reduce((s, i) => s + (itemPrice(i) || 0) * effOrderQty(i), 0);
+  $('#app').innerHTML = `
+    <div class="view-head"><div><h1>To Buy</h1><p>${esc(S.facility)} · ${lines.length} item${lines.length === 1 ? '' : 's'} at or below reorder point${total ? ' · est. ' + money(total) + ' with shipping' : ''}</p></div></div>
+    ${names.map(v => buyGroup(v, groups[v])).join('') || '<p class="empty">Nothing to buy for ' + esc(S.facility) + '. Count an area and anything at or below its reorder point shows up here.</p>'}`;
+  $('#app').querySelectorAll('input[data-sel]').forEach(c => c.onchange = () => { S.selected[c.dataset.sel] = c.checked; });
+  $('#app').querySelectorAll('[data-email]').forEach(b => b.onclick = () => emailOrder(b.dataset.email, groups[b.dataset.email]));
+  $('#app').querySelectorAll('[data-ordered]').forEach(b => b.onclick = () => markOrdered(b.dataset.ordered, groups[b.dataset.ordered]));
+  $('#app').querySelectorAll('[data-flag]').forEach(b => b.onclick = () => toggleFlag(b.dataset.flag));
+  $('#app').querySelectorAll('[data-countvendor]').forEach(b => b.onclick = () => { S.view = 'count'; S.countMode = 'vendor'; S.vendor[S.facility] = b.dataset.countvendor; render(); window.scrollTo(0, 0); });
+}
+function buyGroup(vendor, items) {
+  const sub = items.reduce((s, i) => s + (itemPrice(i) || 0) * effOrderQty(i), 0);
+  const noLink = items.some(i => !i.order_link);
+  return `<section class="group card"><h2>${esc(vendor)} <small>${items.length} · ${sub ? money(sub) : 'no price'}</small></h2>
+    ${items.map(i => {
+      const sel = S.selected[i.id] !== false;
+      return `<div class="line"><input type="checkbox" data-sel="${esc(i.id)}" ${sel ? 'checked' : ''} aria-label="Include ${esc(i.item)}">
+      <div><div>${esc(i.item)} <span class="muted" style="font-size:12px">· ${esc(i.item_group || i.area)}</span></div>
+        <div class="meta">${i.on_hand != null ? 'On hand ' + esc(fmtQty(i.on_hand)) + ' · ' : ''}${itemPrice(i) ? money(itemPrice(i)) + ' ea' : ''}${i.morr_item && vendor.toLowerCase() === 'morr' ? ' · #' + esc(i.morr_item) : ''}${i.griffin_item && vendor.toLowerCase() === 'griffin' ? ' · #' + esc(i.griffin_item) : ''}${i.order_link ? ` · <a href="${esc(i.order_link)}" target="_blank" rel="noopener">Open link</a>` : ''}</div></div>
+      <div class="q">${esc(fmtQty(effOrderQty(i)))}<div class="meta">${esc(i.unit || '')}</div></div></div>`;
+    }).join('')}
+    ${alsoFrom(vendor, items)}
+    <div class="actions">${noLink ? `<button class="secondary" data-email="${esc(vendor)}">Email order</button>` : ''}<button data-ordered="${esc(vendor)}">Mark ordered</button></div></section>`;
+}
+/* Other items from the same vendor that are getting low or haven't been counted: easy add-ons to fill out an order */
+function alsoFrom(vendor, items) {
+  const ids = new Set(items.map(i => i.id));
+  const rest = facItems().filter(i => !ids.has(i.id) && (i.preferred_vendor || 'No vendor set') === vendor && !NO_BUY.includes(i.status));
+  const low = rest.filter(i => ['low', 'partial'].includes(itemState(i).k));
+  const unc = rest.filter(i => itemState(i).k === 'uncounted');
+  if (!low.length && !unc.length) return '';
+  return `<div class="also"><div class="also-h">Also from ${esc(vendor)}</div>
+    ${low.map(i => `<div class="line also-line"><span></span><div><div>${esc(i.item)} <span class="badge b-low">${esc(itemState(i).l)}</span></div><div class="meta">On hand ${esc(fmtQty(i.on_hand))} · reorder at ${esc(fmtQty(effReorderAt(i)))}${itemPrice(i) ? ' · ' + money(itemPrice(i)) + ' ea' : ''}</div></div><button class="sm secondary" data-flag="${esc(i.id)}">Add ${esc(fmtQty(effOrderQty(i)))}</button></div>`).join('')}
+    ${unc.length ? `<div class="also-unc">${unc.length} ${esc(vendor)} item${unc.length === 1 ? '' : 's'} not counted yet. <button class="sm ghost" data-countvendor="${esc(vendor)}">Count ${esc(vendor)} items</button></div>` : ''}</div>`;
+}
+const chosen = items => items.filter(i => S.selected[i.id] !== false);
+function emailOrder(vendor, items) {
+  items = chosen(items);
+  if (!items.length) return toast('Select at least one item', 'error');
+  const st = S.data.settings, vk = Object.keys(st.vendors || {}).find(k => k.toLowerCase() === vendor.toLowerCase());
+  const v = (vk && st.vendors[vk]) || {};
+  const fac = S.facility === 'Paw Paw' ? 'Plant Nerd Paw Paw' : 'HP Operations Hazel Park';
+  const sku = i => vendor.toLowerCase() === 'morr' ? i.morr_item : vendor.toLowerCase() === 'griffin' ? i.griffin_item : i.other_sku;
+  const subject = `Order Request – ${fac} – ${new Date().toLocaleDateString('en-US')}`;
+  const body = [`Hi ${v.greeting || vendor},`, '', 'Please process the following order and send a confirmation with pricing and expected ship date.', '',
+    ...items.map(i => `- ${i.full_name || i.item}${sku(i) ? ' (Item #' + sku(i) + ')' : ''}: qty ${fmtQty(effOrderQty(i))} ${i.unit || ''}`.trim()), '',
+    st.shipping[S.facility] || '', '',
+    `Please send the tracking number as soon as it ships.${st.billing_email ? ' Invoices can go to ' + st.billing_email + '.' : ''}`, '',
+    'Thank you,', st.signature || ''].join('\n');
+  const href = `mailto:${encodeURIComponent(v.email || '')}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+  modal(`Email order: ${vendor}`, `
+    <div class="field"><label>To</label><div>${v.email ? esc(v.email) : '<span class="muted">No email saved for this vendor. Add it under More → Settings.</span>'}</div></div>
+    <div class="field"><label>Subject</label><div>${esc(subject)}</div></div>
+    <div class="field"><label>Message</label><pre class="mail" id="mailBody">${esc(body)}</pre></div>
+    <p class="muted" style="font-size:13px">After you send it, tap <strong>Mark ordered</strong> on this vendor so the items move to Orders.</p>`,
+    [{ l: 'Copy text', c: 'secondary', keep: true, run: async () => {
+        try { await navigator.clipboard.writeText(`Subject: ${subject}\n\n${body}`); toast('Copied', 'success'); } catch (e) { toast('Copy blocked here: select the text and copy it', 'error'); }
+        return false; } },
+     { l: 'Open in mail app', href }]);
+}
+function markOrdered(vendor, items, request) {
+  items = items ? chosen(items) : [];
+  if (!request && !items.length) return toast('Select at least one item', 'error');
+  const desc = request ? `${esc(request.description)} (qty ${esc(request.qty || 1)})` : items.map(i => esc(i.item)).join(', ');
+  modal(request ? 'Approve & mark ordered' : `Mark ordered: ${vendor}`, `
+    <p class="muted" style="margin-top:0">${desc}</p>
+    <div class="field"><label for="o1">Purchased from</label><input id="o1" value="${esc(vendor || '')}" list="vendorList">
+      <datalist id="vendorList">${[...new Set(S.data.items.map(i => i.preferred_vendor).filter(Boolean))].sort().map(v => `<option value="${esc(v)}">`).join('')}</datalist></div>
+    <div class="field-row"><div class="field"><label for="o2">Order / PO #</label><input id="o2"></div>
+      <div class="field"><label for="o3">Expected</label><input id="o3" type="date"></div></div>
+    <div class="field-row"><div class="field"><label for="o4">Carrier</label><select id="o4"><option value="">Not shipped yet</option>${CARRIERS.map(c => `<option>${c}</option>`).join('')}</select></div>
+      <div class="field"><label for="o5">Tracking #</label><input id="o5" autocapitalize="characters"></div></div>
+    <div class="field"><label for="o6">Notes</label><textarea id="o6" style="min-height:60px"></textarea></div>`,
+    [{ l: 'Cancel', c: 'secondary' }, { l: 'Save order', run: async () => {
+      const base = { facility: S.facility, vendor: $('#o1').value.trim() || null, po_number: $('#o2').value.trim() || null,
+        expected_date: $('#o3').value || null, carrier: $('#o4').value || null, tracking: $('#o5').value.trim() || null,
+        notes: $('#o6').value.trim() || null, ordered_by: S.user.id, ordered_at: now(), received: false };
+      base.status = base.tracking ? 'shipped' : 'ordered';
+      const rows = request
+        ? [{ ...base, id: uid(), request_id: request.id, area: null, item_id: null, description: request.description, qty: request.qty || 1, unit: null, unit_cost: null }]
+        : items.map(i => ({ ...base, id: uid(), item_id: i.id, request_id: null, area: i.area, description: i.item, qty: effOrderQty(i), unit: i.unit, unit_cost: itemPrice(i) ?? null }));
+      await db.insert('sup_orders', rows);
+      S.data.orders.unshift(...(LIVE ? rows : []));
+      for (const i of items) if (i.buy_flag) { await db.update('sup_items', i.id, { buy_flag: false }); i.buy_flag = false; }
+      if (request) { const p = { status: 'ordered', decided_by: S.user.id, decided_at: now() }; await db.update('sup_requests', request.id, p); Object.assign(request, p); }
+      toast(`${rows.length} order line${rows.length > 1 ? 's' : ''} saved`, 'success'); render();
+    } }]);
+}
+
+/* ---------- ORDERS ---------- */
+function renderOrders() {
+  const all = S.data.orders.filter(o => o.facility === S.facility);
+  const f = S.orderFilter;
+  const list = all.filter(o => f === 'all' || (f === 'open' && !o.received) || (f === 'received' && o.received));
+  const nOpen = all.filter(o => !o.received).length;
+  $('#app').innerHTML = `
+    <div class="view-head"><div><h1>Orders</h1><p>${esc(S.facility)} · ${nOpen} open</p></div></div>
+    <div class="chips">${[['open', 'Open', nOpen], ['received', 'Received', all.length - nOpen], ['all', 'All', all.length]].map(([k, l, n]) =>
+      `<button class="chip ${f === k ? 'active' : ''}" data-of="${k}">${l}<span class="n">${n}</span></button>`).join('')}</div>
+    ${list.map(orderCard).join('') || '<p class="empty">No orders here yet. Mark items ordered from To Buy or approve a request.</p>'}`;
+  $('#app').querySelectorAll('[data-of]').forEach(b => b.onclick = () => { S.orderFilter = b.dataset.of; render(); });
+  $('#app').querySelectorAll('[data-recv]').forEach(c => c.onchange = () => setReceived(c.dataset.recv, c.checked));
+  $('#app').querySelectorAll('[data-oedit]').forEach(b => b.onclick = () => editOrder(b.dataset.oedit));
+}
+function orderCard(o) {
+  const st = o.received ? ['Received', 'b-received'] : o.tracking ? ['Shipped', 'b-shipped'] : ['Ordered', 'b-open'];
+  const tr = o.tracking ? (TRACK[o.carrier] ? `<a href="${esc(TRACK[o.carrier](o.tracking))}" target="_blank" rel="noopener">${esc(o.carrier)} ${esc(o.tracking)}</a>` : esc((o.carrier ? o.carrier + ' ' : '') + o.tracking)) : (o.carrier ? esc(o.carrier) : 'No tracking yet');
+  return `<div class="card order">
+    <div class="top"><div><div class="title">${esc(o.description)}</div>
+      <div class="meta"><span>Qty ${esc(fmtQty(o.qty))} ${esc(o.unit || '')}</span><span>${esc(o.vendor || 'Vendor not set')}</span>${o.po_number ? `<span>PO ${esc(o.po_number)}</span>` : ''}${o.area ? `<span>${esc(o.area)}</span>` : o.request_id ? '<span>Request</span>' : ''}</div></div>
+      <span class="badge ${st[1]}">${st[0]}</span></div>
+    <div class="meta" style="font-size:12px;color:var(--muted);margin-top:6px;display:flex;flex-wrap:wrap;gap:4px 10px"><span>${tr}</span>${o.expected_date && !o.received ? `<span>Expected ${esc(fmtDate(o.expected_date))}</span>` : ''}<span>Ordered ${esc(fmtDate(o.ordered_at))} by ${esc(personName(o.ordered_by))}</span></div>
+    <label class="recv"><input type="checkbox" data-recv="${esc(o.id)}" ${o.received ? 'checked' : ''}> ${o.received ? `Received ${esc(fmtWhen(o.received_at))} by ${esc(personName(o.received_by))}` : 'Received'}
+      <button class="sm secondary" style="margin-left:auto" data-oedit="${esc(o.id)}" type="button">Edit</button></label>
+  </div>`;
+}
+async function setReceived(id, on) {
+  const o = S.data.orders.find(x => x.id === id);
+  const patch = on ? { received: true, received_at: now(), received_by: S.user.id, received_qty: o.received_qty ?? o.qty, status: 'received' }
+    : { received: false, received_at: null, received_by: null, status: o.tracking ? 'shipped' : 'ordered' };
+  try {
+    await db.update('sup_orders', id, patch); Object.assign(o, patch);
+    if (o.request_id) { const r = S.data.requests.find(x => x.id === o.request_id); if (r) { const p = { status: on ? 'received' : 'ordered' }; await db.update('sup_requests', r.id, p); Object.assign(r, p); } }
+    toast(on ? 'Marked received' : 'Marked not received', 'success'); render();
+  } catch (e) { toast(e.message, 'error'); }
+}
+function editOrder(id) {
+  const o = S.data.orders.find(x => x.id === id);
+  modal('Order details', `
+    <p style="margin-top:0"><strong>${esc(o.description)}</strong></p>
+    <div class="field"><label for="x1">Purchased from</label><input id="x1" value="${esc(o.vendor)}"></div>
+    <div class="field-row"><div class="field"><label for="x2">Order / PO #</label><input id="x2" value="${esc(o.po_number)}"></div>
+      <div class="field"><label for="x3">Qty ordered</label><input id="x3" inputmode="decimal" value="${esc(fmtQty(o.qty))}"></div></div>
+    <div class="field-row"><div class="field"><label for="x4">Carrier</label><select id="x4"><option value="">Not shipped yet</option>${CARRIERS.map(c => `<option ${c === o.carrier ? 'selected' : ''}>${c}</option>`).join('')}</select></div>
+      <div class="field"><label for="x5">Tracking #</label><input id="x5" value="${esc(o.tracking)}" autocapitalize="characters"></div></div>
+    <div class="field-row"><div class="field"><label for="x6">Expected</label><input id="x6" type="date" value="${esc(o.expected_date)}"></div>
+      <div class="field"><label for="x7">Qty received</label><input id="x7" inputmode="decimal" value="${esc(fmtQty(o.received_qty))}"></div></div>
+    <div class="field"><label for="x8">Notes</label><textarea id="x8" style="min-height:60px">${esc(o.notes)}</textarea></div>`,
+    [{ l: 'Cancel', c: 'secondary' }, { l: 'Save', run: async () => {
+      const patch = { vendor: $('#x1').value.trim() || null, po_number: $('#x2').value.trim() || null, qty: parseQty($('#x3').value) ?? o.qty,
+        carrier: $('#x4').value || null, tracking: $('#x5').value.trim() || null, expected_date: $('#x6').value || null,
+        received_qty: parseQty($('#x7').value), notes: $('#x8').value.trim() || null };
+      if ([patch.qty, patch.received_qty].some(Number.isNaN)) { toast('Quantities must be numbers', 'error'); return false; }
+      if (!o.received) patch.status = patch.tracking ? 'shipped' : 'ordered';
+      await db.update('sup_orders', id, patch); Object.assign(o, patch); render(); toast('Order saved', 'success');
+    } }]);
+}
+
+/* ---------- REQUESTS ---------- */
+const REQ_LABEL = { new: ['New', 'b-open'], needs_info: ['Needs info', 'b-low'], approved: ['Approved', 'b-onorder'], ordered: ['Ordered', 'b-onorder'], received: ['Received', 'b-received'], declined: ['Declined', ''] };
+function renderRequests() {
+  let all = S.data.requests.filter(r => r.facility === S.facility);
+  if (!isAdmin()) all = all.filter(r => r.requested_by === S.user.id);
+  const active = r => !['received', 'declined'].includes(r.status);
+  const list = all.filter(r => S.reqFilter === 'all' || active(r) === (S.reqFilter === 'active'));
+  $('#app').innerHTML = `
+    <div class="view-head"><div><h1>Requests</h1><p>${esc(S.facility)} · ${isAdmin() ? 'everyone\'s requests' : 'your requests'}</p></div><button id="newReq">+ New request</button></div>
+    <div class="chips">${[['active', 'Active'], ['closed', 'Done'], ['all', 'All']].map(([k, l]) => `<button class="chip ${S.reqFilter === k ? 'active' : ''}" data-rf="${k}">${l}<span class="n">${all.filter(r => k === 'all' || active(r) === (k === 'active')).length}</span></button>`).join('')}</div>
+    ${list.map(r => {
+      const [lbl, cls] = REQ_LABEL[r.status] || [r.status, ''];
+      return `<div class="card req" role="button" tabindex="0" data-req="${esc(r.id)}">
+        <div class="top"><span class="pri ${esc(r.urgency)}"></span><span class="title">${esc(r.description)}</span><span class="badge ${cls}">${esc(lbl)}</span></div>
+        <div class="meta muted" style="font-size:12px;margin-top:4px">${esc((URGENCY.find(u => u.v === r.urgency) || {}).l || '')}${r.need_by ? ' · need by ' + esc(fmtDate(r.need_by)) : ''} · ${esc(personName(r.requested_by))}, ${esc(fmtDate(r.created_at))}${r.photos?.length ? ' · ' + r.photos.length + ' photo' + (r.photos.length > 1 ? 's' : '') : ''}</div></div>`;
+    }).join('') || '<p class="empty">No requests. Tap + New request to ask for something that isn\'t on the regular list.</p>'}`;
+  $('#newReq').onclick = newRequest;
+  $('#app').querySelectorAll('[data-rf]').forEach(b => b.onclick = () => { S.reqFilter = b.dataset.rf; render(); });
+  $('#app').querySelectorAll('[data-req]').forEach(c => { c.onclick = () => showRequest(c.dataset.req); c.onkeydown = e => { if (e.key === 'Enter') showRequest(c.dataset.req); }; });
+}
+function newRequest() {
+  let photos = [];
+  modal('New purchase request', `
+    <div class="field"><label for="r0">Facility</label><select id="r0">${FACILITIES.map(f => `<option ${f === S.facility ? 'selected' : ''}>${f}</option>`).join('')}</select></div>
+    <div class="field"><label for="r1">What do you need?</label><input id="r1" required placeholder="e.g. Replacement fan motor"></div>
+    <div class="field-row"><div class="field"><label for="r2">Quantity</label><input id="r2" inputmode="decimal" value="1"></div>
+      <div class="field"><label for="r3">Need by</label><input id="r3" type="date"></div></div>
+    <div class="field"><label for="r4">Urgency</label><select id="r4">${URGENCY.map(u => `<option value="${u.v}">${u.l}</option>`).join('')}</select></div>
+    <div class="field"><label for="r5">Link (optional)</label><input id="r5" type="url" inputmode="url" placeholder="Paste a product link"></div>
+    <div class="field"><label for="r6">SKU / part # (optional)</label><input id="r6"></div>
+    <label class="check field"><input type="checkbox" id="r7"> This is for a piece of equipment</label>
+    <div id="eqBox" hidden>
+      <div class="field"><label for="r8">Which unit?</label><input id="r8" placeholder="e.g. Flower Room 4 dehumidifier"></div>
+      <div class="field"><label for="r9">Make / model / serial (optional)</label><input id="r9"></div></div>
+    <div class="field"><label for="rp">Photos (up to 5)</label><input id="rp" type="file" accept="image/*" multiple><div class="thumbs" id="rpThumbs"></div></div>
+    <div class="field"><label for="r10">Notes</label><textarea id="r10" style="min-height:60px"></textarea></div>`,
+    [{ l: 'Cancel', c: 'secondary' }, { l: 'Submit request', run: async () => {
+      const description = $('#r1').value.trim();
+      if (!description) { toast('Say what you need', 'error'); return false; }
+      const qty = parseQty($('#r2').value);
+      const row = { id: uid(), facility: $('#r0').value, description, qty: Number.isNaN(qty) ? null : qty, need_by: $('#r3').value || null,
+        urgency: $('#r4').value, link: $('#r5').value.trim() || null, sku: $('#r6').value.trim() || null,
+        for_equipment: $('#r7').checked, equipment_unit: $('#r7').checked ? $('#r8').value.trim() || null : null,
+        equipment_model: $('#r7').checked ? $('#r9').value.trim() || null : null, notes: $('#r10').value.trim() || null,
+        photos, status: 'new', requested_by: S.user.id, created_at: now() };
+      await db.insert('sup_requests', row);
+      if (LIVE) S.data.requests.unshift(row);
+      if (row.facility !== S.facility) { S.facility = row.facility; $('#facility').value = S.facility; }
+      toast(LIVE ? 'Request sent. Amy gets notified.' : 'Request saved (demo: no notification sent)', 'success'); render();
+    } }]);
+  $('#r7').onchange = e => { $('#eqBox').hidden = !e.target.checked; };
+  $('#rp').onchange = async e => {
+    const files = [...e.target.files].slice(0, 5 - photos.length);
+    for (const f of files) {
+      try { photos.push(await db.uploadPhoto(f)); } catch (err) { toast('Photo failed: ' + err.message, 'error'); }
+    }
+    e.target.value = '';
+    const urls = await Promise.all(photos.map(db.photoUrl));
+    $('#rpThumbs').innerHTML = urls.map(u => `<img src="${esc(u)}" alt="Request photo">`).join('');
+  };
+}
+async function showRequest(id) {
+  const r = S.data.requests.find(x => x.id === id);
+  const urls = await Promise.all((r.photos || []).map(db.photoUrl));
+  const [lbl, cls] = REQ_LABEL[r.status] || [r.status, ''];
+  const rows = [['Urgency', (URGENCY.find(u => u.v === r.urgency) || {}).l], ['Quantity', fmtQty(r.qty)], ['Need by', fmtDate(r.need_by)], ['SKU / part #', r.sku],
+    ['Equipment', r.for_equipment ? [r.equipment_unit, r.equipment_model].filter(Boolean).join(' · ') || 'Yes' : ''], ['Requested by', `${personName(r.requested_by)}, ${fmtWhen(r.created_at)}`],
+    ['Notes', r.notes], ['Amy\'s note', r.decision_note]].filter(x => x[1]);
+  const btns = [{ l: 'Close', c: 'secondary' }];
+  if (isAdmin() && ['new', 'needs_info', 'approved'].includes(r.status)) {
+    btns.unshift(
+      { l: 'Decline', c: 'danger', run: () => decide(r, 'declined') },
+      { l: 'Needs info', c: 'secondary', run: () => decide(r, 'needs_info') },
+      { l: 'Approve & order', run: () => { setTimeout(() => markOrdered('', null, r), 0); } });
+  }
+  modal(r.description, `<p style="margin-top:0"><span class="badge ${cls}">${esc(lbl)}</span></p>
+    ${rows.map(([k, v]) => `<div class="field"><label>${esc(k)}</label><div>${esc(v)}</div></div>`).join('')}
+    ${r.link ? `<div class="field"><label>Link</label><a href="${esc(r.link)}" target="_blank" rel="noopener" style="word-break:break-all">${esc(r.link)}</a></div>` : ''}
+    ${urls.length ? `<div class="thumbs">${urls.map(u => `<a href="${esc(u)}" target="_blank" rel="noopener"><img src="${esc(u)}" alt="Request photo" style="width:110px;height:110px"></a>`).join('')}</div>` : ''}
+    ${isAdmin() && ['new', 'needs_info', 'approved'].includes(r.status) ? '<div class="field" style="margin-top:14px"><label for="dn">Note to requester (optional)</label><textarea id="dn" style="min-height:60px"></textarea></div>' : ''}`, btns);
+}
+async function decide(r, status) {
+  const p = { status, decided_by: S.user.id, decided_at: now(), decision_note: $('#dn')?.value.trim() || r.decision_note || null };
+  await db.update('sup_requests', r.id, p); Object.assign(r, p);
+  toast(status === 'declined' ? 'Request declined' : 'Asked for more info', 'success'); render();
+}
+
+/* ---------- MORE: settings, export, people ---------- */
+function renderMore() {
+  const st = S.data.settings;
+  const vendors = Object.entries(st.vendors || {});
+  $('#app').innerHTML = `
+    <div class="view-head"><div><h1>More</h1><p>${LIVE ? 'Connected to the Plant Nerd database' : 'Demo mode: everything is saved only in this browser'}</p></div></div>
+    <div class="card"><div class="section-title" style="margin-top:0">Signed in</div>
+      <p style="margin:0">${esc(S.user.full_name)} · ${esc(S.user.role)}${isAdmin() ? ' (admin)' : ''}</p>
+      ${LIVE ? '<div class="actions"><button class="secondary" id="pushBtn">Phone notifications</button><button class="secondary" id="outBtn">Sign out</button></div>'
+        : `<div class="field" style="margin-top:10px"><label for="du">Try as (demo)</label><select id="du">${DEMO_USERS.map(u => `<option value="${u.id}" ${u.id === S.user.id ? 'selected' : ''}>${esc(u.full_name)} (${u.role})</option>`).join('')}</select></div>`}
+    </div>
+    ${isAdmin() ? `
+    <div class="card"><div class="section-title" style="margin-top:0">Walk order: ${esc(S.facility)}</div>
+      <p class="muted" style="margin:0 0 8px;font-size:12px">The order of stops in "Walk the route." Move a stop up or down; it saves right away.</p>
+      ${areasFor(S.facility).map(a => `<div class="walkedit"><div class="wtitle">${esc(a)}</div>${walkStops(S.facility, a).map((l, k, arr) => `<div class="wrow"><span>${k + 1}. ${esc(locLabel(l))}</span><span><button class="sm ghost" data-wmove="${esc(a)}|${k}|-1" ${k ? '' : 'disabled'} aria-label="Move ${esc(locLabel(l))} up">↑</button><button class="sm ghost" data-wmove="${esc(a)}|${k}|1" ${k < arr.length - 1 ? '' : 'disabled'} aria-label="Move ${esc(locLabel(l))} down">↓</button></span></div>`).join('')}</div>`).join('')}</div>
+    <div class="card"><div class="section-title" style="margin-top:0">Ordering settings</div>
+      ${vendors.map(([k, v]) => `<div class="field-row"><div class="field"><label for="ve-${esc(k)}">${esc(k)} email(s)</label><input id="ve-${esc(k)}" data-ve="${esc(k)}" type="text" inputmode="email" value="${esc(v.email)}" placeholder="name@vendor.com, other@vendor.com"></div>
+        <div class="field"><label for="vg-${esc(k)}">Greeting</label><input id="vg-${esc(k)}" data-vg="${esc(k)}" value="${esc(v.greeting)}"></div></div>`).join('')}
+      <div class="field"><label for="hy">Harvests per flower room per year (for "every harvest" swaps)</label><input id="hy" inputmode="decimal" value="${esc(fmtQty(st.harvests_per_year))}"></div>
+      <div class="field"><label for="be">Billing email for invoices</label><input id="be" type="email" value="${esc(st.billing_email)}"></div>
+      <div class="field"><label for="sig">Signature</label><textarea id="sig" style="min-height:70px">${esc(st.signature)}</textarea></div>
+      <button id="saveVend">Save vendor settings</button></div>
+    <div class="card"><div class="section-title" style="margin-top:0">Shipping instructions: ${esc(S.facility)}</div><p class="muted" style="margin:0 0 8px;font-size:12px">Switch facility at the top to edit the other site.</p>
+      ${[S.facility].map(f => `<div class="field"><label for="sh-${f.replace(' ', '')}">${f}</label><textarea id="sh-${f.replace(' ', '')}" data-ship="${f}" style="min-height:190px">${esc(st.shipping[f])}</textarea></div>`).join('')}
+      <button id="saveShip">Save shipping</button></div>
+    <div class="card"><div class="section-title" style="margin-top:0">Export</div>
+      <p class="muted" style="margin-top:0;font-size:13px">Copies items, counts, orders and requests as JSON (for backup or moving into another app).</p>
+      <button class="secondary" id="expBtn">Copy all data</button>
+      ${LIVE ? '' : '<button class="danger" id="resetBtn" style="margin-left:6px">Reset demo data</button>'}</div>` : ''}
+    <p class="muted" style="font-size:12px;text-align:center">Plant Nerd Supplies · items imported from All facility inventory V13 (Nov 28, 2026). Facilities includes the Maintenance purchases tab as Filters &amp; parts.</p>`;
+  $('#du') && ($('#du').onchange = e => { store.set('pn-sup-demo-user', e.target.value); S.user = DEMO_USERS.find(u => u.id === e.target.value); reload(); });
+  $('#outBtn') && ($('#outBtn').onclick = async () => { await sb.auth.signOut(); location.reload(); });
+  $('#pushBtn') && ($('#pushBtn').onclick = togglePush);
+  $('#saveVend') && ($('#saveVend').onclick = async () => {
+    const v = structuredClone(st.vendors);
+    document.querySelectorAll('[data-ve]').forEach(i => v[i.dataset.ve].email = i.value.trim());
+    document.querySelectorAll('[data-vg]').forEach(i => v[i.dataset.vg].greeting = i.value.trim());
+    const hy = parseQty($('#hy').value); if (!hy || Number.isNaN(hy)) return toast('Harvests per year must be a number', 'error');
+    try { await db.saveSetting('vendors', v); await db.saveSetting('harvests_per_year', hy); st.harvests_per_year = hy; await db.saveSetting('billing_email', $('#be').value.trim()); await db.saveSetting('signature', $('#sig').value);
+      Object.assign(st, { vendors: v, billing_email: $('#be').value.trim(), signature: $('#sig').value }); toast('Vendor settings saved', 'success'); } catch (e) { toast(e.message, 'error'); }
+  });
+  $('#app').querySelectorAll('[data-wmove]').forEach(btn => btn.onclick = async () => {
+    const parts = btn.dataset.wmove.split('|'), d = +parts.pop(), k = +parts.pop(), a = parts.join('|');
+    const list = walkStops(S.facility, a), j = k + d; [list[k], list[j]] = [list[j], list[k]];
+    const all = { ...(st.walk_order || {}), [`${S.facility}|${a}`]: list };
+    try { await db.saveSetting('walk_order', all); st.walk_order = all; renderMore(); } catch (e) { toast(e.message, 'error'); }
+  });
+  $('#saveShip') && ($('#saveShip').onclick = async () => {
+    const sh = { ...st.shipping }; document.querySelectorAll('[data-ship]').forEach(t => sh[t.dataset.ship] = t.value);
+    try { await db.saveSetting('shipping', sh); st.shipping = sh; toast('Shipping saved', 'success'); } catch (e) { toast(e.message, 'error'); }
+  });
+  $('#expBtn') && ($('#expBtn').onclick = async () => {
+    const out = JSON.stringify({ exported_at: now(), items: S.data.items, orders: S.data.orders, requests: S.data.requests, settings: st }, null, 1);
+    try { await navigator.clipboard.writeText(out); toast('Copied ' + Math.round(out.length / 1024) + ' KB', 'success'); } catch (e) { toast('Copy blocked in this view', 'error'); }
+  });
+  $('#resetBtn') && ($('#resetBtn').onclick = () => modal('Reset demo data?', '<p>This clears every count, order and request saved in this browser. It can\'t be undone.</p>',
+    [{ l: 'Cancel', c: 'secondary' }, { l: 'Reset', c: 'danger', run: () => { store.set(DEMO_KEY, null); reload(); toast('Demo data cleared', 'success'); } }]));
+}
+async function togglePush() {
+  try {
+    if (!('serviceWorker' in navigator) || !('PushManager' in window)) return toast('This phone needs the app added to the home screen first', 'error');
+    const reg = (await navigator.serviceWorker.getRegistration()) || (await navigator.serviceWorker.register('sw.js'));
+    const sub = await reg.pushManager.getSubscription();
+    if (sub) { await sb.from('push_subscriptions').delete().eq('endpoint', sub.endpoint); await sub.unsubscribe(); return toast('Notifications turned off', 'success'); }
+    if (!CFG.VAPID_PUBLIC_KEY) return toast('Notifications not set up yet', 'error');
+    if (await Notification.requestPermission() !== 'granted') return toast('Permission not granted', 'error');
+    const key = Uint8Array.from(atob(CFG.VAPID_PUBLIC_KEY.replace(/-/g, '+').replace(/_/g, '/') + '='.repeat((4 - CFG.VAPID_PUBLIC_KEY.length % 4) % 4)), c => c.charCodeAt(0));
+    const j = (await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: key })).toJSON();
+    const { error } = await sb.from('push_subscriptions').upsert({ user_id: S.user.id, endpoint: j.endpoint, p256dh: j.keys.p256dh, auth: j.keys.auth, device_label: navigator.userAgent.slice(0, 80) }, { onConflict: 'endpoint' });
+    if (error) throw error; toast('Notifications on for this phone', 'success');
+  } catch (e) { toast(e.message, 'error'); }
+}
+
+/* ---------- modal ---------- */
+function modal(title, body, buttons) {
+  const root = $('#modalRoot');
+  root.innerHTML = `<div class="modal-backdrop"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+    <h2 id="mTitle">${esc(title)}</h2><div class="body">${body}</div>
+    <div class="footer">${buttons.map((b, n) => b.href ? `<a href="${esc(b.href)}" style="text-decoration:none"><button type="button" tabindex="-1">${esc(b.l)}</button></a>` : `<button type="button" class="${b.c || ''}" data-b="${n}">${esc(b.l)}</button>`).join('')}</div></div></div>`;
+  const close = () => { root.innerHTML = ''; };
+  root.querySelector('.modal-backdrop').onclick = e => { if (e.target.classList.contains('modal-backdrop')) close(); };
+  root.querySelectorAll('[data-b]').forEach(el => el.onclick = async () => {
+    const b = buttons[el.dataset.b];
+    if (!b.run) return close();
+    el.disabled = true;
+    try { const r = await b.run(); if (r !== false && !b.keep) close(); }
+    catch (e) { toast(e.message, 'error'); }
+    el.disabled = false;
+  });
+  root.querySelector('input,select,textarea')?.focus({ preventScroll: true });
+}
+document.addEventListener('keydown', e => { if (e.key === 'Escape') $('#modalRoot').innerHTML = ''; });
+
+/* ---------- top bar + nav ---------- */
+$('#facility').onchange = e => { S.facility = e.target.value; store.set('pn-sup-facility', S.facility); S.q = ''; render(); };
+$('#themeBtn').onclick = () => { const t = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'; document.documentElement.dataset.theme = t; try { localStorage.setItem('pn-theme', t); } catch (e) { } };
+$('#userChip').onclick = () => { S.view = 'more'; render(); };
+document.querySelectorAll('nav.tabs button').forEach(b => b.onclick = () => { S.view = b.dataset.view; store.set('pn-sup-view', S.view); render(); window.scrollTo(0, 0); });
+/* Live: pick up other people's counts and orders when the app comes back on screen, and every 2 minutes */
+async function quietRefresh() {
+  if (!LIVE || !S.user || document.hidden) return;
+  if ($('#modalRoot').innerHTML || ['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) return;
+  if (Object.keys(stepTimers).some(k => stepTimers[k])) return;
+  try { const d = await db.load(); S.data = d; const y = window.scrollY; render(); window.scrollTo(0, y); } catch (e) { /* offline: keep what is on screen */ }
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden) quietRefresh(); });
+setInterval(quietRefresh, 120000);
+if (LIVE) sb.auth.onAuthStateChange(async (ev, session) => { if (ev === 'SIGNED_IN' && !S.user && session) { await setLiveUser(session.user); await reload(); } });
+
+boot();
+}
+</script>
+</body>
+</html>
