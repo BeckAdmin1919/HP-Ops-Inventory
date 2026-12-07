@@ -23,7 +23,7 @@ body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSy
 h1,h2,h3{font-family:var(--serif)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 header.topbar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 14px;padding-top:max(8px,env(safe-area-inset-top));background:var(--panel);border-bottom:3px solid var(--brand);position:sticky;top:0;z-index:40}
-.brand{display:flex;align-items:center;gap:8px}.brand img{width:28px;height:28px}[data-theme="dark"] .brand img,[data-theme="dark"] .login img{filter:brightness(0) invert(1)}
+.brand{display:flex;align-items:center;gap:8px}.brand img{width:32px;height:32px;display:block;background:#fff;border-radius:50%;padding:3px;box-sizing:border-box}
 .brand .bname{font-family:var(--serif);font-size:18px;font-weight:700}.brand small{color:var(--muted);font-family:var(--serif);font-style:italic;font-size:14px}
 .top-actions{display:flex;gap:6px;align-items:center}
 .theme-toggle,.user-chip{background:var(--panel-2);border:1px solid var(--border);color:var(--muted);padding:6px 10px;border-radius:20px;font-size:13px;min-height:34px;display:flex;align-items:center;cursor:pointer}
