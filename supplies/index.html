@@ -40,8 +40,8 @@ body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSy
 h1,h2,h3,.serif{font-family:var(--serif)}
 header.topbar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 14px;padding-top:max(8px,env(safe-area-inset-top));background:var(--panel);border-bottom:3px solid var(--brand);position:sticky;top:0;z-index:20;flex-wrap:wrap}
 .brand{display:flex;align-items:center;gap:8px}
-.brand img{width:28px;height:28px;display:block}
-[data-theme="dark"] .brand img{filter:brightness(0) invert(1)}
+.brand img{width:32px;height:32px;display:block;background:#fff;border-radius:50%;padding:3px;box-sizing:border-box}
+
 .brand .bname{font-family:var(--serif);font-size:18px;font-weight:700}
 .brand small{color:var(--muted);font-family:var(--serif);font-style:italic;font-size:14px}
 .top-actions{display:flex;gap:6px;align-items:center}
@@ -201,7 +201,7 @@ pre.mail{white-space:pre-wrap;background:var(--panel-2);border:1px solid var(--b
 .toast.error{border-color:var(--urgent)} .toast.success{border-color:var(--accent)}
 .login{max-width:380px;margin:12vh auto;text-align:center}
 .login img{height:96px}
-[data-theme="dark"] .login img{filter:brightness(0) invert(1)}
+
 .muted{color:var(--muted)} .right{text-align:right}
 @media(min-width:900px){
   body{padding-bottom:20px}
