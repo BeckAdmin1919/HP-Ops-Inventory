@@ -63,6 +63,7 @@ main{max-width:980px;margin:0 auto;padding:12px}
 nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;display:grid;grid-template-columns:repeat(5,1fr);background:var(--panel);border-top:1px solid var(--border);padding-bottom:env(safe-area-inset-bottom)}
 nav.tabs button{background:none;color:var(--muted);border-radius:0;min-height:58px;padding:6px 2px;font-size:12px;font-weight:600;display:flex;flex-direction:column;align-items:center;gap:2px;border-top:2px solid transparent;position:relative}
 nav.tabs button svg{width:22px;height:22px}
+nav.tabs[hidden]{display:none!important}
 nav.tabs button.active{color:var(--accent);border-top-color:var(--accent)}
 nav.tabs .dot{position:absolute;top:6px;left:calc(50% + 8px);background:var(--urgent);color:#fff;font-size:10px;border-radius:9px;padding:0 5px;line-height:16px}
 .view-head{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;margin:6px 0 10px;flex-wrap:wrap}
@@ -1164,7 +1165,7 @@ async function quietRefresh() {
 }
 document.addEventListener('visibilitychange', () => { if (!document.hidden) quietRefresh(); });
 setInterval(quietRefresh, 120000);
-if (LIVE) sb.auth.onAuthStateChange(async (ev, session) => { if (ev === 'SIGNED_IN' && !S.user && session) { await setLiveUser(session.user); await reload(); } });
+if (LIVE) sb.auth.onAuthStateChange((ev, session) => { if (ev === 'SIGNED_IN' && !S.user && session) setTimeout(async () => { if (S.user) return; await setLiveUser(session.user); await reload(); }, 0); });
 
 boot();
 }
