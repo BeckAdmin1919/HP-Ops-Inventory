@@ -1066,7 +1066,7 @@ function renderMore() {
     <div class="view-head"><div><h1>More</h1><p>${LIVE ? 'Connected to the Plant Nerd database' : 'Demo mode: everything is saved only in this browser'}</p></div></div>
     <div class="card"><div class="section-title" style="margin-top:0">Signed in</div>
       <p style="margin:0">${esc(S.user.full_name)} · ${esc(S.user.role)}${isAdmin() ? ' (admin)' : ''}</p>
-      ${LIVE ? '<div class="actions"><button class="secondary" id="pushBtn">Phone notifications</button><button class="secondary" id="outBtn">Sign out</button></div>'
+      ${LIVE ? '<div class="actions"><button class="secondary" id="pushBtn">Phone notifications</button><button class="secondary" id="outBtn">Sign out</button></div><div class="actions" id="salesRow" hidden><button id="salesBtn">Open the Sales app</button></div>'
         : `<div class="field" style="margin-top:10px"><label for="du">Try as (demo)</label><select id="du">${DEMO_USERS.map(u => `<option value="${u.id}" ${u.id === S.user.id ? 'selected' : ''}>${esc(u.full_name)} (${u.role})</option>`).join('')}</select></div>`}
     </div>
     ${isAdmin() ? `
@@ -1090,6 +1090,10 @@ function renderMore() {
     <p class="muted" style="font-size:12px;text-align:center">Plant Nerd Supplies · items imported from All facility inventory V13 (Nov 28, 2026). Facilities includes the Maintenance purchases tab as Filters &amp; parts.</p>`;
   $('#du') && ($('#du').onchange = e => { store.set('pn-sup-demo-user', e.target.value); S.user = DEMO_USERS.find(u => u.id === e.target.value); reload(); });
   $('#outBtn') && ($('#outBtn').onclick = async () => { await sb.auth.signOut(); location.reload(); });
+  if (LIVE && $('#salesRow')) {
+    $('#salesBtn').onclick = () => { location.href = '../sales/'; };
+    sb.from('sales_team').select('email').limit(1).then(({ data }) => { if (data && data.length && $('#salesRow')) $('#salesRow').hidden = false; });
+  }
   $('#pushBtn') && ($('#pushBtn').onclick = togglePush);
   $('#saveVend') && ($('#saveVend').onclick = async () => {
     const v = structuredClone(st.vendors);
