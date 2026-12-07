@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="theme-color" content="#005EFF" />
+<title>Plant Nerd — Sales</title>
+<link rel="icon" type="image/svg+xml" href="../supplies/logo.svg" />
+<link rel="manifest" href="manifest.json" />
+<link rel="apple-touch-icon" href="../supplies/icon-192.png" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-title" content="PN Sales" />
+<style>
+/* VOICE: George's Plant Nerd app — same palette, serif headings, 3px blue rule as Supplies.
+   IDEA: the rep's clipboard for a day on the road: the route, the store card, the visit sheet.
+   PICTURE: the numbered stop cards are the working surface.
+   COLOUR/TYPE: Plant Nerd blue on navy (dark) or white (light); status colours as in Supplies. Georgia headings, system sans body.
+   LAYOUT: phone first: sticky top bar, one column of cards, bottom tab bar; >=900px tabs move to the top. */
+:root,[data-theme="dark"]{--bg:#0a1220;--panel:#101a2b;--panel-2:#16243a;--border:#22334d;--text:#e6eefb;--muted:#8fa3c0;--accent:#4d94ff;--accent-2:#015DF7;--brand:#015DF7;--cyan:#62EAFF;--urgent:#ff5c5c;--high:#ffa64d;--med:#ffd84d;--ok:#4cc38a;--shadow:0 8px 24px rgba(0,0,0,.45);--serif:Georgia,'Iowan Old Style','Times New Roman',serif;color-scheme:dark}
+[data-theme="light"]{--bg:#f2f5fa;--panel:#fff;--panel-2:#e9eff8;--border:#dde5f0;--text:#101a2b;--muted:#5d6d84;--accent:#015DF7;--accent-2:#0140AD;--urgent:#c0392b;--high:#e8710a;--med:#b07d1e;--ok:#1f8a54;--shadow:0 4px 16px rgba(16,26,43,.10);color-scheme:light}
+*{box-sizing:border-box;min-width:0}html,body{margin:0}
+body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;font-size:15px;line-height:1.45;overflow-x:clip;padding-bottom:calc(80px + env(safe-area-inset-bottom))}
+h1,h2,h3{font-family:var(--serif)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+header.topbar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 14px;padding-top:max(8px,env(safe-area-inset-top));background:var(--panel);border-bottom:3px solid var(--brand);position:sticky;top:0;z-index:40}
+.brand{display:flex;align-items:center;gap:8px}.brand img{width:28px;height:28px}[data-theme="dark"] .brand img,[data-theme="dark"] .login img{filter:brightness(0) invert(1)}
+.brand .bname{font-family:var(--serif);font-size:18px;font-weight:700}.brand small{color:var(--muted);font-family:var(--serif);font-style:italic;font-size:14px}
+.top-actions{display:flex;gap:6px;align-items:center}
+.theme-toggle,.user-chip{background:var(--panel-2);border:1px solid var(--border);color:var(--muted);padding:6px 10px;border-radius:20px;font-size:13px;min-height:34px;display:flex;align-items:center;cursor:pointer}
+.user-chip strong{color:var(--text)}
+button{background:var(--accent-2);color:#fff;border:none;padding:10px 14px;border-radius:6px;font-weight:600;cursor:pointer;font-size:14px;font-family:inherit;min-height:40px}
+button:hover{background:var(--accent)}button.secondary{background:var(--panel-2);color:var(--text);border:1px solid var(--border)}button.ghost{background:transparent;color:var(--muted)}button.sm{padding:6px 10px;font-size:13px;min-height:34px}button.danger{background:#7a2a2a;color:#ffdcdc}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+a{color:var(--accent)}
+main{max-width:980px;margin:0 auto;padding:12px}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;display:grid;grid-template-columns:repeat(4,1fr);background:var(--panel);border-top:1px solid var(--border);padding-bottom:env(safe-area-inset-bottom)}
+nav.tabs button{background:none;color:var(--muted);border-radius:0;min-height:58px;padding:6px 2px;font-size:12px;display:flex;flex-direction:column;align-items:center;gap:2px;border-top:2px solid transparent;position:relative}
+nav.tabs svg{width:22px;height:22px}nav.tabs button.active{color:var(--accent);border-top-color:var(--accent)}
+nav.tabs .dot{position:absolute;top:6px;left:calc(50% + 8px);background:var(--urgent);color:#fff;font-size:10px;border-radius:9px;padding:0 5px;line-height:16px}
+@media(min-width:900px){body{padding-bottom:20px}nav.tabs{position:sticky;top:57px;bottom:auto;display:flex;justify-content:center;gap:4px;border-top:0;border-bottom:1px solid var(--border)}nav.tabs button{flex-direction:row;min-height:46px;font-size:14px;padding:10px 16px;border-top:0;border-bottom:2px solid transparent}nav.tabs button.active{border-bottom-color:var(--accent)}nav.tabs svg{width:18px;height:18px}}
+.view-head{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;margin:6px 0 10px;flex-wrap:wrap}.view-head h1{margin:0;font-size:22px;line-height:1.1}.view-head p{margin:2px 0 0;color:var(--muted);font-size:13px}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:0 0 8px;scrollbar-width:none}
+.chip{flex:none;background:var(--panel-2);border:1px solid var(--border);color:var(--muted);border-radius:20px;padding:5px 11px;font-size:13px;min-height:34px}.chip.active{background:var(--accent-2);border-color:var(--accent-2);color:#fff}.chip .n{opacity:.75;font-weight:500;margin-left:4px}
+.search,select.pill{width:100%;background:var(--panel);border:1px solid var(--border);color:var(--text);padding:9px 12px;border-radius:8px;font:inherit;font-size:16px;margin-bottom:8px}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:8px;padding:12px;margin-bottom:8px}
+.stop{display:grid;grid-template-columns:38px minmax(0,1fr);gap:4px 12px}
+.num{width:34px;height:34px;border-radius:50%;background:var(--accent-2);color:#fff;display:grid;place-items:center;font-weight:700;font-family:var(--serif);font-size:16px}
+.stop.done .num{background:var(--ok)}
+.stop .time{font-weight:700;color:var(--accent)}.stop h2{margin:0;font-size:18px;line-height:1.2}
+.sub{color:var(--muted);font-size:13px;line-height:1.4}.sub b{color:var(--text);font-weight:600}
+.goal{font-size:14px;margin-top:6px;padding:6px 8px;border-left:3px solid var(--cyan);background:rgba(98,234,255,.08);border-radius:4px}
+.acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}.acts button,.acts a.btn{flex:1 1 auto}
+a.btn{display:inline-flex;align-items:center;justify-content:center;background:var(--panel-2);color:var(--text);border:1px solid var(--border);border-radius:6px;padding:6px 10px;font-size:13px;font-weight:600;min-height:34px;text-decoration:none}
+.badge{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:10px;white-space:nowrap;background:var(--panel-2);color:var(--muted)}
+.b-Active{background:rgba(76,195,138,.18);color:var(--ok)}.b-Cooling{background:rgba(255,166,77,.18);color:var(--high)}.b-Lapsed{background:rgba(255,92,92,.16);color:var(--urgent)}.b-new{background:rgba(98,234,255,.16);color:var(--cyan)}
+.acct{cursor:pointer}.acct .top{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}.acct .nm{font-weight:600;line-height:1.25}
+.money{font-variant-numeric:tabular-nums;white-space:nowrap}
+.dl{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:4px 10px;font-size:14px;margin:8px 0}.dl dt{color:var(--muted)}.dl dd{margin:0;overflow-wrap:anywhere}
+.warn{font-size:13px;padding:6px 8px;border-left:3px solid var(--high);background:rgba(255,166,77,.10);border-radius:4px;margin:8px 0}
+.empty{color:var(--muted);text-align:center;padding:30px 10px;font-size:14px}
+.modal-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center;z-index:50}
+.modal{background:var(--panel);border:1px solid var(--border);border-radius:14px 14px 0 0;width:100%;max-width:640px;max-height:92vh;display:flex;flex-direction:column;box-shadow:var(--shadow)}
+@media(min-width:700px){.modal-backdrop{align-items:center}.modal{border-radius:14px}}
+.modal h2{margin:0;padding:16px 18px;border-bottom:1px solid var(--border);font-size:19px}.modal .body{padding:16px 18px;overflow-y:auto;flex:1}
+.modal .footer{padding:12px 18px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}
+.field{margin-bottom:12px}.field label{display:block;font-size:12px;color:var(--muted);margin-bottom:5px;text-transform:uppercase;letter-spacing:.5px}
+.field input,.field select,.field textarea{width:100%;background:var(--panel-2);border:1px solid var(--border);color:var(--text);padding:10px 11px;border-radius:6px;font:inherit;font-size:16px}.field textarea{resize:vertical;min-height:64px}
+.fset{border:1px solid var(--border);border-radius:8px;padding:12px 12px 2px;margin:4px 0 14px}.fset legend{font-family:var(--serif);font-weight:700;padding:0 6px}
+.toast{position:fixed;left:50%;top:calc(70px + env(safe-area-inset-top));transform:translateX(-50%);max-width:90vw;background:var(--panel-2);color:var(--text);border:1px solid var(--border);padding:10px 16px;border-radius:8px;box-shadow:var(--shadow);z-index:60}.toast.error{border-color:var(--urgent)}.toast.success{border-color:var(--accent)}
+.login{max-width:380px;margin:12vh auto;text-align:center}.login img{height:96px}.login form{text-align:left}
+.muted{color:var(--muted)}
+.vis{border-top:1px solid var(--border);padding:8px 0;font-size:14px}.vis:first-child{border-top:0}
+</style>
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('pn-theme')||'dark'}catch(e){document.documentElement.dataset.theme='dark'}</script>
+<script src="../supplies/config.js" onerror="void 0"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js" onerror="void 0"></script>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><img src="../supplies/logo.svg" alt="Plant Nerd"><span class="bname">Plant Nerd</span><small>Sales</small></div>
+  <div class="top-actions">
+    <button id="themeBtn" class="theme-toggle" aria-label="Switch light or dark"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor"/></svg></button>
+    <span id="userChip" class="user-chip" role="button" tabindex="0"></span>
+  </div>
+</header>
+<nav class="tabs" id="tabs" hidden>
+  <button data-view="trip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>Trip</button>
+  <button data-view="stores"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 10h16l-1.5-5h-13zM5 10v10h14V10M10 20v-5h4v5"/></svg>Stores</button>
+  <button data-view="log"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg>Visit log</button>
+  <button data-view="qb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c1.2-3.5 4-5 7-5s5.8 1.5 7 5"/></svg>Contacts<span class="dot" id="qbDot" hidden></span></button>
+</nav>
+<main id="app"><p class="empty">Loading…</p></main>
+<div id="modalRoot"></div>
+
+<script>
+{
+const CFG = window.PLANT_NERD_CONFIG || {};
+const LIVE = !!(CFG.SUPABASE_URL && CFG.SUPABASE_ANON_KEY && window.supabase);
+const sb = LIVE ? window.supabase.createClient(CFG.SUPABASE_URL, CFG.SUPABASE_ANON_KEY) : null;
+const OUTCOMES = ['Order placed', 'Interested – follow up', 'Samples left', 'Not now', 'No-show / rescheduled'];
+const STATUS = ['All', 'Active', 'Cooling', 'Lapsed', 'Never bought'];
+const REGIONS = ['All regions', 'Metro Detroit', 'West & Southwest', 'Mid-Michigan', 'Northern Lower', 'Upper Peninsula'];
+const CONTACT = [['buyer', 'Buyer full name', 'text'], ['buyer_phone', 'Buyer cell', 'tel'], ['email', 'Buyer email', 'email'], ['store_phone', 'Store phone', 'tel'],
+  ['ap_name', 'AP contact name', 'text'], ['ap_email', 'AP email', 'email'], ['ap_phone', 'AP phone', 'tel'], ['receiving', 'Receiving hours / contact', 'text']];
+
+const $ = s => document.querySelector(s);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const money = n => n == null ? '' : '$' + Math.round(n).toLocaleString('en-US');
+const fmtDate = d => d ? new Date(d.length === 10 ? d + 'T12:00:00' : d).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : '';
+const fmtDay = d => d ? new Date(d + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }) : '';
+const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+const store = { get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } } };
+function toast(msg, kind = '') { document.querySelectorAll('.toast').forEach(x => x.remove()); const t = document.createElement('div'); t.className = 'toast ' + kind; t.textContent = msg; t.setAttribute('role', 'status'); document.body.appendChild(t); setTimeout(() => t.remove(), 2600); }
+const telLink = p => p ? `<a href="tel:${esc(String(p).replace(/[^\d+]/g, ''))}">${esc(p)}</a>` : '';
+const mailLink = e => e ? String(e).split(/[,;]\s*/).filter(Boolean).map(x => `<a href="mailto:${esc(x)}">${esc(x)}</a>`).join(', ') : '';
+const mapsUrl = a => 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(a || '');
+
+const S = { user: null, accounts: [], byId: {}, trips: [], visits: [], view: store.get('pn-sales-view', 'trip'), trip: null, q: '', status: 'All', region: 'All regions', sort: 'sales' };
+
+/* ---------- data ---------- */
+async function loadAll() {
+  const all = async (table, order, asc) => { let out = [], from = 0; for (;;) { const r = await sb.from(table).select('*').order(order, { ascending: asc }).range(from, from + 999); if (r.error) throw r.error; out = out.concat(r.data); if (r.data.length < 1000) return out; from += 1000; } };
+  const [a, t, v] = await Promise.all([all('sales_accounts', 'name', true), all('sales_trips', 'trip_date', true), all('sales_visits', 'created_at', false)]);
+  S.accounts = a; S.byId = Object.fromEntries(a.map(x => [x.id, x])); S.trips = t; S.visits = v;
+}
+const qbPending = () => S.accounts.filter(a => a.contact_updated_at && (!a.qb_entered_at || a.qb_entered_at < a.contact_updated_at));
+
+/* ---------- auth ---------- */
+async function boot() {
+  if (!LIVE) { $('#app').innerHTML = '<p class="empty">This app needs the Supplies settings file (../supplies/config.js) to connect.</p>'; return; }
+  const { data } = await sb.auth.getSession();
+  if (!data.session) return renderLogin();
+  await setUser(data.session.user); await reload();
+}
+async function setUser(u) { const { data } = await sb.from('profiles').select('full_name').eq('id', u.id).maybeSingle(); S.user = { id: u.id, email: u.email, full_name: data?.full_name || u.email }; }
+function renderLogin() {
+  $('#tabs').hidden = true; $('#userChip').textContent = '';
+  $('#app').innerHTML = `<div class="login card"><img src="../supplies/logo.svg" alt="Plant Nerd"><h1>Sales</h1><p class="muted">Sign in with the same email and password as the Supplies app.</p>
+    <form id="lf"><div class="field"><label for="le">Email</label><input id="le" type="email" autocomplete="email" required></div><div class="field"><label for="lp">Password</label><input id="lp" type="password" autocomplete="current-password" required></div><button type="submit" style="width:100%">Sign in</button></form></div>`;
+  $('#lf').onsubmit = async e => { e.preventDefault(); const r = await sb.auth.signInWithPassword({ email: $('#le').value.trim(), password: $('#lp').value }); if (r.error) return toast(r.error.message, 'error'); await setUser(r.data.user); await reload(); };
+}
+async function reload() {
+  try { await loadAll(); } catch (e) { $('#app').innerHTML = `<p class="empty">Couldn't load sales data: ${esc(e.message)}</p>`; return; }
+  if (!S.accounts.length) { $('#tabs').hidden = true; $('#app').innerHTML = `<div class="card"><h2>No access yet</h2><p class="muted">You're signed in as ${esc(S.user.email)}, but this email isn't on the sales team list in Supabase (table sales_team), or the store list hasn't been loaded. Ask Amy.</p><button class="secondary" id="out">Sign out</button></div>`; $('#out').onclick = signOut; return; }
+  $('#tabs').hidden = false; $('#userChip').innerHTML = `<strong>${esc(S.user.full_name.split(' ')[0])}</strong>`;
+  if (!S.trip) { const up = S.trips.filter(t => t.trip_date >= today()); S.trip = (up[0] || S.trips[S.trips.length - 1] || {}).trip_date || null; }
+  render();
+}
+async function signOut() { await sb.auth.signOut(); location.reload(); }
+
+/* ---------- router ---------- */
+function render() {
+  document.querySelectorAll('nav.tabs button').forEach(b => b.classList.toggle('active', b.dataset.view === S.view));
+  const n = qbPending().length; $('#qbDot').hidden = !n; $('#qbDot').textContent = n;
+  ({ trip: renderTrip, stores: renderStores, log: renderLog, qb: renderQB })[S.view]();
+}
+document.querySelectorAll('nav.tabs button').forEach(b => b.onclick = () => { S.view = b.dataset.view; store.set('pn-sales-view', S.view); render(); scrollTo(0, 0); });
+
+/* ---------- trip ---------- */
+const tripOf = d => S.trips.find(t => t.trip_date === d);
+const visitedOn = (id, d) => S.visits.find(v => v.account_id === id && (v.trip_date === d || v.visit_date === d));
+function lastLine(a) {
+  if (a.kind !== 'customer') return a.status === 'In QuickBooks, never ordered' ? 'Set up in QuickBooks, never ordered' : 'Never bought from us';
+  return `Last order ${fmtDate(a.last_order)} · ${money(a.sales_2025)} in 2025 · ${money(a.sales_2026)} in 2026${a.open_ar > 0 ? ` · <b>owes ${money(a.open_ar)}</b>` : ''}`;
+}
+function renderTrip() {
+  const t = tripOf(S.trip), chips = S.trips.slice().sort((x, y) => x.trip_date < y.trip_date ? 1 : -1);
+  let h = `<div class="view-head"><div><h1>${t ? esc(fmtDay(t.trip_date)) + (t.title ? ' · ' + esc(t.title) : '') : 'Road trips'}</h1><p>${t ? t.stops.length + ' stops' : 'No trips yet'}</p></div><button class="sm secondary" id="newTrip">New trip</button></div>`;
+  h += `<div class="chips">${chips.map(x => `<button class="chip ${x.trip_date === S.trip ? 'active' : ''}" data-d="${esc(x.trip_date)}">${esc(fmtDay(x.trip_date))}</button>`).join('')}</div>`;
+  if (t) {
+    if (!t.stops.length) h += `<p class="empty">No stops yet. Add stores from the Stores tab.</p>`;
+    h += t.stops.map((s, k) => {
+      const a = S.byId[s.account_id]; if (!a) return '';
+      const v = visitedOn(a.id, t.trip_date);
+      return `<div class="card stop ${v ? 'done' : ''}"><span class="num">${v ? '✓' : k + 1}</span><div>
+        <div class="time">${esc(s.time || '')}</div><h2>${esc(a.name)}</h2>
+        <div class="sub"><a href="${mapsUrl(a.address)}" target="_blank" rel="noopener">${esc(a.address)}</a></div>
+        <div class="sub"><b>${esc(a.buyer || 'Buyer: ask at the counter')}</b>${a.buyer_phone ? ' · ' + telLink(a.buyer_phone) : ''}${a.store_phone ? ' · store ' + telLink(a.store_phone) : ''}${a.email ? ' · ' + mailLink(a.email) : ''}</div>
+        <div class="sub">${lastLine(a)}</div>${a.last_prices ? `<div class="sub">Paid: ${esc(a.last_prices)}</div>` : ''}
+        ${s.goal ? `<div class="goal">${esc(s.goal)}</div>` : ''}
+        ${v ? `<div class="sub" style="margin-top:6px">Logged: <b>${esc(v.outcome || '')}</b>${v.next_step ? ' · Next: ' + esc(v.next_step) : ''}</div>` : ''}
+        <div class="acts"><button class="sm" data-log="${esc(a.id)}">${v ? 'Log another visit' : 'Log visit'}</button><a class="btn" href="${mapsUrl(a.address)}" target="_blank" rel="noopener">Directions</a><button class="sm secondary" data-open="${esc(a.id)}">Store card</button><button class="sm ghost" data-edit="${k}">Edit stop</button></div>
+      </div></div>`;
+    }).join('');
+  }
+  $('#app').innerHTML = h;
+  $('#app').querySelectorAll('[data-d]').forEach(b => b.onclick = () => { S.trip = b.dataset.d; render(); });
+  bindCommon();
+  $('#app').querySelectorAll('[data-edit]').forEach(b => b.onclick = () => editStop(t, +b.dataset.edit));
+  $('#newTrip').onclick = newTrip;
+}
+function newTrip() {
+  modal('New road trip', `<div class="field"><label for="td">Date</label><input id="td" type="date" value="${today()}"></div><div class="field"><label for="tt">Area or name</label><input id="tt" placeholder="e.g. West side"></div>`,
+    [['Cancel', 'secondary', close], ['Create', '', async () => {
+      const d = $('#td').value; if (!d) return toast('Pick a date', 'error');
+      if (tripOf(d)) { S.trip = d; close(); return render(); }
+      const { error } = await sb.from('sales_trips').insert({ trip_date: d, title: $('#tt').value.trim(), stops: [] });
+      if (error) return toast(error.message, 'error');
+      S.trip = d; close(); await reload(); toast('Trip created. Add stores from the Stores tab', 'success');
+    }]]);
+}
+async function saveStops(t, stops) {
+  const { error } = await sb.from('sales_trips').update({ stops, updated_at: new Date().toISOString() }).eq('id', t.id);
+  if (error) { toast(error.message, 'error'); return false; } t.stops = stops; return true;
+}
+function editStop(t, k) {
+  const s = t.stops[k], a = S.byId[s.account_id];
+  modal('Edit stop: ' + a.name, `<div class="field"><label for="st">Time</label><input id="st" value="${esc(s.time || '')}" placeholder="e.g. 10:30"></div>
+    <div class="field"><label for="sg">Goal for this stop</label><textarea id="sg">${esc(s.goal || '')}</textarea></div>
+    <div class="field"><label for="so">Position in the route</label><select id="so">${t.stops.map((_, i) => `<option value="${i}" ${i === k ? 'selected' : ''}>${i + 1}</option>`).join('')}</select></div>`,
+    [['Remove stop', 'danger', async () => { const st = t.stops.filter((_, i) => i !== k); if (await saveStops(t, st)) { close(); render(); } }],
+     ['Cancel', 'secondary', close],
+     ['Save', '', async () => { const st = t.stops.slice(); const it = { ...s, time: $('#st').value.trim(), goal: $('#sg').value.trim() }; st.splice(k, 1); st.splice(+$('#so').value, 0, it); if (await saveStops(t, st)) { close(); render(); } }]]);
+}
+
+/* ---------- stores ---------- */
+function filtered() {
+  const q = S.q.toLowerCase();
+  let r = S.accounts.filter(a => (S.status === 'All' || (S.status === 'Never bought' ? a.kind !== 'customer' : a.status === S.status)) && (S.region === 'All regions' || a.region === S.region)
+    && (!q || [a.name, a.city, a.buyer, a.email, a.address].join(' ').toLowerCase().includes(q)));
+  const k = { sales: (x, y) => ((y.sales_2025 || 0) + (y.sales_2026 || 0)) - ((x.sales_2025 || 0) + (x.sales_2026 || 0)), last: (x, y) => (y.last_order || '') < (x.last_order || '') ? -1 : 1, name: (x, y) => x.name.localeCompare(y.name), city: (x, y) => (x.city || '').localeCompare(y.city || '') }[S.sort];
+  return r.sort(k);
+}
+function renderStores() {
+  const counts = s => S.accounts.filter(a => (S.region === 'All regions' || a.region === S.region) && (s === 'All' || (s === 'Never bought' ? a.kind !== 'customer' : a.status === s))).length;
+  const r = filtered(), shown = r.slice(0, 150);
+  $('#app').innerHTML = `<div class="view-head"><div><h1>Stores</h1><p>${r.length} shown · tap one for its card</p></div></div>
+    <input class="search" id="q" type="search" placeholder="Search store, city, buyer, address" value="${esc(S.q)}" aria-label="Search">
+    <div class="row2"><select class="pill" id="rg" aria-label="Region">${REGIONS.map(x => `<option ${x === S.region ? 'selected' : ''}>${x}</option>`).join('')}</select>
+    <select class="pill" id="so" aria-label="Sort">${[['sales', 'Most sales'], ['last', 'Last order'], ['name', 'Name'], ['city', 'City']].map(([v, l]) => `<option value="${v}" ${v === S.sort ? 'selected' : ''}>Sort: ${l}</option>`).join('')}</select></div>
+    <div class="chips">${STATUS.map(s => `<button class="chip ${s === S.status ? 'active' : ''}" data-s="${s}">${s}<span class="n">${counts(s)}</span></button>`).join('')}</div>
+    ${shown.map(a => `<div class="card acct" data-open="${esc(a.id)}" tabindex="0"><div class="top"><span class="nm">${esc(a.name)}</span><span class="badge ${a.kind === 'customer' ? 'b-' + esc(a.status) : 'b-new'}">${esc(a.kind === 'customer' ? a.status : 'Never bought')}</span></div>
+      <div class="sub">${esc(a.city || '')}${a.region ? ' · ' + esc(a.region) : ''}${a.buyer ? ' · ' + esc(a.buyer) : ''}</div>
+      ${a.kind === 'customer' ? `<div class="sub money">${money(a.sales_2025)} in 2025 · ${money(a.sales_2026)} in 2026 · last ${esc(fmtDate(a.last_order))}</div>` : ''}</div>`).join('')}
+    ${r.length > shown.length ? `<p class="empty">${r.length - shown.length} more: search or filter to narrow the list.</p>` : ''}`;
+  const q = $('#q'); q.oninput = () => { S.q = q.value; const pos = q.selectionStart; renderStores(); const n = $('#q'); n.focus(); n.setSelectionRange(pos, pos); };
+  $('#rg').onchange = e => { S.region = e.target.value; renderStores(); };
+  $('#so').onchange = e => { S.sort = e.target.value; renderStores(); };
+  $('#app').querySelectorAll('[data-s]').forEach(b => b.onclick = () => { S.status = b.dataset.s; renderStores(); });
+  bindCommon();
+}
+function bindCommon() {
+  $('#app').querySelectorAll('[data-open]').forEach(b => { b.onclick = e => { e.stopPropagation(); openStore(b.dataset.open); }; b.onkeydown = e => { if (e.key === 'Enter') openStore(b.dataset.open); }; });
+  $('#app').querySelectorAll('[data-log]').forEach(b => b.onclick = e => { e.stopPropagation(); logVisit(b.dataset.log); });
+}
+function openStore(id) {
+  const a = S.byId[id], vs = S.visits.filter(v => v.account_id === id);
+  const body = `<span class="badge ${a.kind === 'customer' ? 'b-' + esc(a.status) : 'b-new'}">${esc(a.kind === 'customer' ? a.status : a.status)}</span> <span class="sub">${esc(a.region || '')}</span>
+    <dl class="dl"><dt>Address</dt><dd><a href="${mapsUrl(a.address)}" target="_blank" rel="noopener">${esc(a.address)}</a></dd>
+    <dt>Buyer</dt><dd>${esc(a.buyer) || '<span class="muted">Not known yet</span>'}</dd><dt>Buyer cell</dt><dd>${telLink(a.buyer_phone) || '–'}</dd><dt>Email</dt><dd>${mailLink(a.email) || '–'}</dd>
+    <dt>Store phone</dt><dd>${telLink(a.store_phone) || '–'}</dd><dt>AP contact</dt><dd>${esc([a.ap_name, a.ap_email, a.ap_phone].filter(Boolean).join(' · ')) || '–'}</dd><dt>Receiving</dt><dd>${esc(a.receiving) || '–'}</dd>
+    ${a.license ? `<dt>Licence</dt><dd>${esc(a.license)}</dd>` : ''}
+    ${a.kind === 'customer' ? `<dt>Sales</dt><dd>${money(a.sales_2025)} in 2025 · ${money(a.sales_2026)} in 2026</dd><dt>Last order</dt><dd>${esc(fmtDate(a.last_order))}</dd><dt>Open A/R</dt><dd>${a.open_ar > 0 ? money(a.open_ar) : 'None'}</dd><dt>Buys most</dt><dd>${esc(a.buys_most)}</dd><dt>Last prices</dt><dd>${esc(a.last_prices)}</dd>` : ''}</dl>
+    ${a.note ? `<div class="warn">${esc(a.note)}</div>` : ''}${a.open_ar > 5000 ? `<div class="warn">Open balance of ${money(a.open_ar)}: check what is past due before taking a new order.</div>` : ''}
+    <h3 style="margin:14px 0 4px">Visits (${vs.length})</h3>${vs.length ? vs.map(visitLine).join('') : '<p class="muted">No visits logged yet.</p>'}`;
+  modal(a.name, body, [['Add to a trip', 'secondary', () => addToTrip(id)], ['Edit contacts', 'secondary', () => editContacts(id)], ['Log visit', '', () => logVisit(id)]]);
+}
+function visitLine(v) {
+  return `<div class="vis"><b>${esc(fmtDate(v.visit_date))}</b> · ${esc(v.outcome || '')} <span class="muted">${esc(v.by_name || '')}</span>
+    ${v.buyer_met ? `<div class="sub">Met: ${esc(v.buyer_met)}</div>` : ''}${v.likes ? `<div class="sub">Likes: ${esc(v.likes)}</div>` : ''}${v.objections ? `<div class="sub">Objections: ${esc(v.objections)}</div>` : ''}
+    ${v.price_talk ? `<div class="sub">Price: ${esc(v.price_talk)}</div>` : ''}${v.samples_left ? `<div class="sub">Samples: ${esc(v.samples_left)}</div>` : ''}${v.next_step ? `<div class="sub">Next: ${esc(v.next_step)}${v.next_date ? ' by ' + esc(fmtDate(v.next_date)) : ''}</div>` : ''}</div>`;
+}
+function addToTrip(id) {
+  const up = S.trips.filter(t => t.trip_date >= today());
+  if (!up.length) return toast('Create a trip first on the Trip tab', 'error');
+  modal('Add to a trip', `<div class="field"><label for="at">Trip</label><select id="at">${up.map(t => `<option value="${esc(t.trip_date)}">${esc(fmtDay(t.trip_date))}${t.title ? ' · ' + esc(t.title) : ''}</option>`).join('')}</select></div>
+    <div class="field"><label for="am">Time</label><input id="am" placeholder="e.g. 1:30"></div><div class="field"><label for="ag">Goal for this stop</label><textarea id="ag"></textarea></div>`,
+    [['Cancel', 'secondary', close], ['Add', '', async () => {
+      const t = tripOf($('#at').value); if (t.stops.some(s => s.account_id === id)) return toast('Already on that trip', 'error');
+      if (await saveStops(t, [...t.stops, { account_id: id, time: $('#am').value.trim(), goal: $('#ag').value.trim() }])) { close(); S.trip = t.trip_date; toast('Added to ' + fmtDay(t.trip_date), 'success'); render(); }
+    }]]);
+}
+const contactFields = a => `<fieldset class="fset"><legend>Contact details</legend>${CONTACT.map(([k, l, ty]) => `<div class="field"><label for="c_${k}">${l}</label><input id="c_${k}" type="${ty}" value="${esc(a[k] || '')}"></div>`).join('')}</fieldset>`;
+async function saveContacts(a) {
+  const patch = {}; CONTACT.forEach(([k]) => { const v = $('#c_' + k).value.trim(); if (v !== (a[k] || '')) patch[k] = v || null; });
+  if (!Object.keys(patch).length) return true;
+  Object.assign(patch, { contact_updated_at: new Date().toISOString(), contact_updated_by: S.user.full_name });
+  const { error } = await sb.from('sales_accounts').update(patch).eq('id', a.id);
+  if (error) { toast(error.message, 'error'); return false; } Object.assign(a, patch); return true;
+}
+function editContacts(id) {
+  const a = S.byId[id];
+  modal('Contacts: ' + a.name, contactFields(a), [['Cancel', 'secondary', close], ['Save', '', async () => { if (await saveContacts(a)) { close(); toast('Saved. It will show on the Contacts tab for QuickBooks', 'success'); render(); } }]]);
+}
+
+/* ---------- visit log ---------- */
+function logVisit(id) {
+  const a = S.byId[id], onTrip = S.trips.find(t => t.trip_date === today() && t.stops.some(s => s.account_id === id));
+  modal('Visit: ' + a.name, `<div class="row2"><div class="field"><label for="vd">Date</label><input id="vd" type="date" value="${today()}"></div>
+    <div class="field"><label for="vo">Outcome</label><select id="vo">${OUTCOMES.map(o => `<option>${o}</option>`).join('')}</select></div></div>
+    <div class="field"><label for="vb">Who you met</label><input id="vb" value="${esc(a.buyer || '')}"></div>
+    <div class="field"><label for="vl">What they liked</label><textarea id="vl" placeholder="Strains, formats, packaging"></textarea></div>
+    <div class="field"><label for="vx">What they didn't like / objections</label><textarea id="vx"></textarea></div>
+    <div class="field"><label for="vp">Price talk</label><input id="vp" placeholder="What they pay others, what we quoted"></div>
+    <div class="field"><label for="vs">Samples left</label><input id="vs"></div>
+    <div class="row2"><div class="field"><label for="vn">Next step</label><input id="vn"></div><div class="field"><label for="vnd">By</label><input id="vnd" type="date"></div></div>
+    ${contactFields(a)}<p class="sub">Get the buyer's full name, cell and email, the store phone, and the AP contact (current customers now; new stores once they agree to an order).</p>`,
+    [['Cancel', 'secondary', close], ['Save visit', '', async () => {
+      const d = $('#vd').value || today(), row = { account_id: id, visit_date: d, trip_date: (S.trips.find(t => t.trip_date === d && t.stops.some(s => s.account_id === id)) || onTrip || {}).trip_date || null,
+        by_name: S.user.full_name, buyer_met: $('#vb').value.trim(), outcome: $('#vo').value, likes: $('#vl').value.trim(), objections: $('#vx').value.trim(),
+        price_talk: $('#vp').value.trim(), samples_left: $('#vs').value.trim(), next_step: $('#vn').value.trim(), next_date: $('#vnd').value || null };
+      if (!(await saveContacts(a))) return;
+      const { data, error } = await sb.from('sales_visits').insert(row).select().single();
+      if (error) return toast(error.message, 'error');
+      S.visits.unshift(data); close(); toast('Visit saved', 'success'); render();
+    }]]);
+}
+function renderLog() {
+  const vs = S.visits;
+  $('#app').innerHTML = `<div class="view-head"><div><h1>Visit log</h1><p>${vs.length} visits, newest first</p></div></div>
+    ${vs.length ? vs.map(v => { const a = S.byId[v.account_id] || { name: v.account_id }; return `<div class="card acct" data-open="${esc(v.account_id)}" tabindex="0"><div class="top"><span class="nm">${esc(a.name)}</span><span class="badge">${esc(v.outcome || '')}</span></div>${visitLine({ ...v, outcome: '' }).replace('<div class="vis">', '<div>')}</div>`; }).join('') : '<p class="empty">No visits yet. Log one from a stop on the Trip tab.</p>'}`;
+  bindCommon();
+}
+
+/* ---------- contacts to enter in QuickBooks ---------- */
+function renderQB() {
+  const p = qbPending();
+  $('#app').innerHTML = `<div class="view-head"><div><h1>Contacts for QuickBooks</h1><p>${p.length ? 'Updated on the road and not yet entered in QuickBooks' : 'Nothing waiting'}</p></div></div>
+    ${p.map(a => `<div class="card"><div class="top acct" data-open="${esc(a.id)}"><span class="nm">${esc(a.name)}</span></div>
+      <dl class="dl">${CONTACT.filter(([k]) => a[k]).map(([k, l]) => `<dt>${l}</dt><dd>${esc(a[k])}</dd>`).join('')}</dl>
+      <div class="sub">Updated ${esc(fmtDate(a.contact_updated_at))} by ${esc(a.contact_updated_by || '')}</div>
+      <div class="acts"><button class="sm" data-qb="${esc(a.id)}">Entered in QuickBooks</button></div></div>`).join('') || '<p class="empty">When George updates a buyer, phone or AP contact, it shows up here for you to copy into QuickBooks.</p>'}`;
+  bindCommon();
+  $('#app').querySelectorAll('[data-qb]').forEach(b => b.onclick = async () => {
+    const a = S.byId[b.dataset.qb], ts = new Date().toISOString();
+    const { error } = await sb.from('sales_accounts').update({ qb_entered_at: ts }).eq('id', a.id);
+    if (error) return toast(error.message, 'error'); a.qb_entered_at = ts; render();
+  });
+}
+
+/* ---------- modal ---------- */
+function close() { $('#modalRoot').innerHTML = ''; }
+function modal(title, body, buttons) {
+  $('#modalRoot').innerHTML = `<div class="modal-backdrop"><div class="modal" role="dialog" aria-modal="true" aria-label="${esc(title)}"><h2>${esc(title)}</h2><div class="body">${body}</div><div class="footer">${buttons.map(([l, c], i) => `<button class="${c}" data-b="${i}">${esc(l)}</button>`).join('')}<button class="ghost" data-x>Close</button></div></div></div>`;
+  const root = $('#modalRoot');
+  root.querySelectorAll('[data-b]').forEach(b => b.onclick = async () => { b.disabled = true; try { await buttons[+b.dataset.b][2](); } finally { b.disabled = false; } });
+  root.querySelector('[data-x]').onclick = close;
+  root.querySelector('.modal-backdrop').onclick = e => { if (e.target.classList.contains('modal-backdrop')) close(); };
+  root.querySelectorAll('.body [data-open]').forEach(x => x.onclick = () => openStore(x.dataset.open));
+}
+
+$('#themeBtn').onclick = () => { const t = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'; document.documentElement.dataset.theme = t; try { localStorage.setItem('pn-theme', t); } catch (e) { } };
+$('#userChip').onclick = () => modal('Signed in', `<p>${esc(S.user?.full_name || '')}<br><span class="muted">${esc(S.user?.email || '')}</span></p><p class="sub"><a href="../supplies/">Open the Supplies app</a></p>`, [['Sign out', 'secondary', signOut]]);
+boot();
+}
+</script>
+</body>
+</html>
